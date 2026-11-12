@@ -3,7 +3,7 @@ import { isEnabled } from '../config';
 import { withBase } from './url';
 import { t } from '../i18n';
 import { contentDir, resolveContentUrl } from './content-urls.mjs';
-import { readingStats as countReading, relatedTo as rankRelated } from './editorial.mjs';
+import { readingStats as countReading, relatedTo as rankRelated, compareEntriesDesc } from './editorial.mjs';
 
 type PostCollection = 'academic' | 'insight' | 'dailies' | 'library' | 'projects';
 
@@ -12,8 +12,8 @@ export function isPublished(entry: { data: { draft?: boolean } }): boolean {
   return import.meta.env.DEV || !entry.data.draft;
 }
 
-export function byDateDesc<T extends { data: { date: Date } }>(a: T, b: T): number {
-  return b.data.date.valueOf() - a.data.date.valueOf();
+export function byDateDesc<T extends { data: { date: Date; series?: { name: string; order: number } } }>(a: T, b: T): number {
+  return compareEntriesDesc(a, b);
 }
 
 /* ------------------------------------------------------------------

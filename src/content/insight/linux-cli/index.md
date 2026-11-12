@@ -1,10 +1,13 @@
 ---
 title: '命令行入门：先学会走路，再学会找东西'
 date: 2026-09-28
-updated: 2026-09-30
+updated: 2026-11-12
 description: '把终端当成一间有房间、抽屉和门锁的屋子。先走一圈，再写张便条，最后让小工具接力干活。七课，每课一个可以重来的沙盒。'
 tags: [linux, terminal, tutorial]
 cover: ./attachments/cover.webp
+series:
+  name: '渐进式命令行'
+  order: 1
 draft: false
 ---
 
@@ -193,3 +196,12 @@ cat 来信/一.txt 来信/二.txt 来信/三.txt | grep "会议" | wc -l
 沙盒不是完整 Bash：没有真实用户、后台进程或完整符号链接，也不能运行任意脚本。想系统继续学，可以读 [The Linux Command Line](https://linuxcommand.org/tlcl.php)；要查语法与工具细节，有 [Bash 手册](https://www.gnu.org/software/bash/manual/bash.html) 和 [Coreutils 手册](https://www.gnu.org/software/coreutils/manual/coreutils.html)。macOS 的部分工具选项以本机手册为准。
 
 接下来，也可以去给这些文件[拍几张 Git 快照](../progressive-git/index.md)。屋子还是那间屋子，这次开始给它留一点历史。
+
+想继续把命令行用顺，可以沿六个具体问题往下走：
+
+- 文件名带空格，或星号表现得出乎意料：[你敲下的文字，怎样变成参数](../shell-arguments/index.md)。
+- 屏幕有报错，结果文件却是空的：[输出、报错与成功](../shell-streams/index.md)。
+- 日志太长，想留下能解释的统计：[把问题拆成一条管道](../shell-log-pipeline/index.md)。
+- 程序占住了终端，想接着操作：[前台、后台与暂停](../shell-jobs/index.md)。
+- 同名命令在不同窗口表现不同：[运行环境从哪里来](../shell-environment/index.md)。
+- 重复操作需要留下来：[第一个可以重跑的脚本](../shell-scripts/index.md)。

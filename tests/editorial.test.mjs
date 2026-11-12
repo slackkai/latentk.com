@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readingStats, relatedTo } from '../src/utils/editorial.mjs';
+import { readingStats, relatedTo, compareEntriesDesc } from '../src/utils/editorial.mjs';
 import { contentSchemas } from '../src/utils/content-schemas.mjs';
 
 test('reading estimates ignore URL destinations, frontmatter, fenced examples and display math', () => {
@@ -27,4 +27,17 @@ test('resource review dates can be cleared while invalid populated dates fail', 
   const base = { title: 'Tutorial', date: '2026-09-30' };
   assert.equal(contentSchemas.library.parse({ ...base, reviewed: '' }).reviewed, undefined);
   assert.equal(contentSchemas.library.safeParse({ ...base, reviewed: 'invalid' }).success, false);
+});
+
+test('same-day entries in the same series sort by chapter order for prev/next continuity', () => {
+  const post = (id, date, series) => ({ id, data: { date: new Date(date), series } });
+  const items = [
+    post('shell-environment', '2026-11-12', { name: '渐进式命令行', order: 6 }),
+    post('shell-arguments', '2026-11-12', { name: '渐进式命令行', order: 2 }),
+    post('linux-cli', '2026-09-28', { name: '渐进式命令行', order: 1 }),
+    post('shell-scripts', '2026-11-12', { name: '渐进式命令行', order: 7 }),
+  ];
+  assert.deepEqual([...items].sort(compareEntriesDesc).map(e => e.id), [
+    'shell-scripts', 'shell-environment', 'shell-arguments', 'linux-cli',
+  ]);
 });

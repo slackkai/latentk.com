@@ -1,0 +1,18 @@
+@import url("../../../progressive-git/attachments/lab/lab.css");
+/* Only the state diagrams are specific to these lessons. */
+.adv-pair { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .7rem; }
+.adv-stack { display: grid; gap: .5rem; }
+.adv-row { display: flex; align-items: baseline; gap: .5rem; }
+.adv-row > span:first-child { flex: none; color: var(--pencil-60); }
+.adv-row > code { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.adv-row > .badge { margin-left: auto; }
+.adv-path { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .6rem 0; }
+.adv-spaced { margin-top: .6rem; }
+.adv-source, .adv-files { margin-top: .85rem; }
+.adv-source summary, .adv-files summary { cursor: pointer; margin-bottom: 0; }
+.adv-source > div { display: grid; gap: .5rem; margin-top: .5rem; }
+.adv-source pre, .adv-file-content pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.adv-files .files { margin: .5rem 0; }
+.adv-files [aria-pressed=true] { border-color: var(--pen); background: var(--postit); }
+.adv-files .cell-name .lab-btn { margin-left: auto; }
+@media (max-width:560px) { .adv-pair { grid-template-columns: minmax(0,1fr); } }

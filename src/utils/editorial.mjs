@@ -15,6 +15,15 @@ export function readingStats(body) {
   return { words: cjk + latin, minutes: Math.max(1, Math.ceil(cjk / 400 + latin / 200)) };
 }
 
+/** Order newest entries first; same-day entries in the same series keep their chapter order. */
+export function compareEntriesDesc(a, b) {
+  const diff = b.data.date.valueOf() - a.data.date.valueOf();
+  if (diff !== 0) return diff;
+  const sa = a.data.series, sb = b.data.series;
+  if (sa && sb && sa.name === sb.name && sa.order !== sb.order) return sb.order - sa.order;
+  return 0;
+}
+
 /** Recommend shared topics rather than unrelated posts from the same section. */
 export function relatedTo(current, pool, limit = 3) {
   const tags = new Set(current.data.tags);
@@ -24,7 +33,7 @@ export function relatedTo(current, pool, limit = 3) {
     .filter(({ shared }) => shared > 0)
     .sort((a, b) => b.shared - a.shared ||
       Number(b.e.collection === current.collection) - Number(a.e.collection === current.collection) ||
-      b.e.data.date.valueOf() - a.e.data.date.valueOf() || a.e.id.localeCompare(b.e.id))
+      compareEntriesDesc(a.e, b.e) || a.e.id.localeCompare(b.e.id))
     .slice(0, Math.max(0, limit))
     .map(({ e }) => e);
 }

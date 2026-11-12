@@ -5,6 +5,7 @@
 import { World, statusOf, headId, headBranch, treeOf, graphModel, ancestors, short } from './git.js';
 import { lines, diff, subject } from './core.js';
 import { borrowFonts, jumpToHeading, escapeHtml as esc } from './frame.js';
+import { paintTask } from './task-view.js';
 
 const SHELL_WORDS = ['git', 'ls', 'cat', 'echo', 'cd', 'mkdir', 'rm', 'touch', 'mv', 'cp', 'pwd', 'edit', 'clear', 'help'];
 const GIT_WORDS = ['add', 'branch', 'checkout', 'cherry-pick', 'clone', 'commit', 'config', 'diff', 'fetch', 'init', 'log', 'merge', 'pull', 'push', 'rebase', 'reflog', 'remote', 'reset', 'restore', 'revert', 'rm', 'show', 'stash', 'status', 'switch'];
@@ -265,7 +266,7 @@ export function mount(config) {
   const $ = selector => root.querySelector(selector);
   const out = $('.term-out'), input = $('input'), form = $('form'), stage = $('.stage'), editor = $('.editor');
   const textarea = editor.querySelector('textarea');
-  let world, taskIndex = 0, taskSince = 0, editing = null, listOpen = false;
+  let world, taskIndex = 0, taskSince = 0, editing = null;
   const history = [];
   let historyPos = 0;
   const actionsDone = new Set();
@@ -359,24 +360,12 @@ export function mount(config) {
   }
   function renderTask() {
     const tasks = config.tasks ?? [];
-    const el = $('.task');
-    if (!tasks.length) { el.hidden = true; return; }
-    const details = el.querySelector('details');
-    if (details) listOpen = details.open;
-    const done = taskIndex >= tasks.length;
-    const task = tasks[taskIndex];
-    el.classList.toggle('is-done', done);
-    const hint = !done && hintFor(task);
-    el.innerHTML = `
-      <span class="task-count">${done ? '✓' : `任务 <b>${taskIndex + 1}</b>/${tasks.length}`}</span>
-      <p class="task-text">${done ? `<span class="stamp">本课完成</span>${config.done ?? '接下来随便玩：想到什么命令就试试。'}` : task.text}</p>
-      ${done && config.next
-        ? `<button type="button" class="lab-btn is-quiet" data-next="${esc(config.next)}" title="跳到正文里的下一课">下一课 →</button>`
-        : hint
-          ? `<button type="button" class="lab-btn is-quiet" data-hint="${esc(hint)}" title="把提示命令填进终端">提示</button>`
-          : '<span></span>'}
-      <div class="task-dots" aria-hidden="true">${tasks.map((_, i) => `<i class="${i < taskIndex ? 'done' : i === taskIndex ? 'now' : ''}"></i>`).join('')}</div>
-      <details class="task-list"${listOpen ? ' open' : ''}><summary>全部任务</summary><ol>${tasks.map((t, i) => `<li class="${i < taskIndex ? 'done' : i === taskIndex ? 'now' : ''}">${t.text}</li>`).join('')}</ol></details>`;
+    paintTask($('.task'), {
+      tasks, index: taskIndex,
+      doneText: config.done ?? '接下来随便玩：想到什么命令就试试。',
+      next: config.next,
+      hint: taskIndex < tasks.length ? hintFor(tasks[taskIndex]) : null,
+    });
   }
 
   /* ----- 场景按钮（例如“队友推送了一个提交”） ----- */

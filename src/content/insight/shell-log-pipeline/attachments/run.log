@@ -1,0 +1,12 @@
+2026-10-01 09:00:00 INFO solver start
+2026-10-01 09:00:01 ERROR sensor timeout
+2026-10-01 09:00:02 INFO sensor retry
+2026-10-01 09:00:03 ERROR solver diverged
+2026-10-01 09:00:04 WARN mesh coarse
+2026-10-01 09:00:05 ERROR sensor timeout
+2026-10-01 09:00:06 INFO solver restart
+2026-10-01 09:00:07 ERROR mesh invalid
+2026-10-01 09:00:08 ERROR solver diverged
+2026-10-01 09:00:09 INFO sensor ready
+2026-10-01 09:00:10 ERROR sensor timeout
+2026-10-01 09:00:11 INFO solver done
