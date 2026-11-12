@@ -3,7 +3,7 @@ title: '屏幕上有字，为什么文件里没有：输出、报错与成功'
 date: 2026-11-12
 description: '一份空文件、一条还在屏幕上的报错、一个看似成功的管道。沿着这三个结果，分清文本去向与退出状态。'
 tags: [linux, terminal, bash, tutorial]
-cover: ./attachments/cover.svg
+cover: ./attachments/cover.webp
 series:
   name: '渐进式命令行'
   order: 3

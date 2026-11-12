@@ -3,7 +3,7 @@ title: '终端被占住以后：正在运行的程序去了哪里'
 date: 2026-11-12
 description: '从一条没有立刻结束的 sleep 开始，分清前台、后台、暂停和结束，再找到自己启动的那个进程。'
 tags: [linux, terminal, bash, tutorial]
-cover: ./attachments/cover.svg
+cover: ./attachments/cover.webp
 series:
   name: '渐进式命令行'
   order: 5

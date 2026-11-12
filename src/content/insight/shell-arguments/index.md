@@ -3,7 +3,7 @@ title: '命令听错了吗：你敲下的文字，怎样变成参数'
 date: 2026-11-12
 description: '同一条复制命令，为什么遇到空格就失败？拆开程序收到的参数，再看引号、星号和变量分别改变了什么。'
 tags: [linux, terminal, bash, tutorial]
-cover: ./attachments/cover.svg
+cover: ./attachments/cover.webp
 series:
   name: '渐进式命令行'
   order: 2

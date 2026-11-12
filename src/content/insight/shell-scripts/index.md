@@ -3,7 +3,7 @@ title: '把做过三遍的事写下来：第一个可以重跑的脚本'
 date: 2026-11-12
 description: '把日志整理留成文件，再给它参数、输入检查和明确的输出位置。用缺失文件、空日志与重复执行，检查脚本说的“成功”。'
 tags: [linux, terminal, bash, tutorial]
-cover: ./attachments/cover.svg
+cover: ./attachments/cover.webp
 series:
   name: '渐进式命令行'
   order: 7

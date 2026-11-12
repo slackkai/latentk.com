@@ -5,7 +5,7 @@ description: '复用站点的文楷子集、四套纸墨配色与便利贴层级
 tags: [obsidian, design, markdown, tools]
 draft: false
 status: active
-cover: ./attachments/cover.svg
+cover: ./attachments/cover.webp
 stack: [Obsidian, CSS, LXGW WenKai, Esbuild]
 links:
   github: https://github.com/slackkai/latentk.com/tree/main/integrations/obsidian

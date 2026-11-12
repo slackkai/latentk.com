@@ -3,7 +3,7 @@ title: '同一条命令，为什么换个窗口就不行：环境从哪里来'
 date: 2026-11-12
 description: '先查命令实际指向哪里，再比较当前 shell 与子程序收到的变量，最后看 source 改变的究竟是哪一个窗口。'
 tags: [linux, terminal, bash, tutorial]
-cover: ./attachments/cover.svg
+cover: ./attachments/cover.webp
 series:
   name: '渐进式命令行'
   order: 6

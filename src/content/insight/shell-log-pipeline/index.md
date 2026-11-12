@@ -3,7 +3,7 @@ title: '从一千行里找出十行：把问题拆成一条管道'
 date: 2026-11-12
 description: '沿一份实验日志，先筛错误，再取模块、合并计数、留下摘要。每接一段，都看清它收到了什么、交出了什么。'
 tags: [linux, terminal, bash, tutorial]
-cover: ./attachments/cover.svg
+cover: ./attachments/cover.webp
 series:
   name: '渐进式命令行'
   order: 4
