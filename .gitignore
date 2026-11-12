@@ -39,3 +39,11 @@ public/admin/config.yml
 
 # generated CMS preview stylesheet (scripts/prepare-cms.mjs)
 public/admin/preview.css
+
+# generated Obsidian theme bundle, showcase and project download (scripts/prepare-obsidian.mjs)
+integrations/obsidian/LatentK Notebook/
+integrations/obsidian/snippets/
+integrations/obsidian/showcase/
+integrations/obsidian/*.zip
+src/content/projects/latentk-notebook/attachments/workbench/
+src/content/projects/latentk-notebook/attachments/*.zip

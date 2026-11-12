@@ -1,9 +1,12 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { bundlePreviewRenderer } from './lib/bundle-cms-preview.mjs';
 import { themeSchema } from '../src/utils/theme.mjs';
 import { makeCmsConfig } from '../cms.config.mjs';
 import { resolveCmsRepository } from './lib/cms-repository.mjs';
+
+execFileSync(process.execPath, [fileURLToPath(new URL('./prepare-obsidian.mjs', import.meta.url))], { stdio: 'inherit' });
 
 try { process.loadEnvFile('.env'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
 

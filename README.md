@@ -70,6 +70,7 @@ npm run new -- insight my-first-post "文章标题"
 | 后台编辑器组件（批注 / 便利贴 / 相片 / 视频 / 嵌入 …） | `public/admin/components.js`（预览样式由 `scripts/prepare-cms.mjs` 从站点样式生成） |
 | Markdown 指令的渲染与样式 | `src/markdown/directives.mjs`、`src/styles/markdown.css`，说明见 `docs/SYNTAX.md` |
 | 附件的开发时访问与发布 | `src/integrations/attachments.mjs` |
+| 配套 Obsidian 主题生成、对比度检查与打包 | `integrations/obsidian/`（构建时由 `scripts/prepare-obsidian.mjs` 同步到项目附件） |
 
 ## 检查和部署
 

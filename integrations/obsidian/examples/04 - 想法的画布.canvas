@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "id": "question", "type": "text", "text": "## 一个问题\n同样的输入，为什么得到不同的响应？", "x": 0, "y": 0, "width": 300, "height": 190, "color": "1" },
+    { "id": "record", "type": "file", "file": "01 - 从观察到结论.md", "x": 400, "y": -100, "width": 370, "height": 360, "color": "6" },
+    { "id": "next", "type": "text", "text": "## 下一次检查\n- [ ] 保持输入一致\n- [ ] 补齐环境与版本\n- [ ] 比较两组结果", "x": 875, "y": 30, "width": 300, "height": 250, "color": "4" }
+  ],
+  "edges": [
+    { "id": "question-record", "fromNode": "question", "fromSide": "right", "toNode": "record", "toSide": "left", "label": "留下证据" },
+    { "id": "record-next", "fromNode": "record", "fromSide": "right", "toNode": "next", "toSide": "left", "label": "继续检查" }
+  ]
+}
