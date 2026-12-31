@@ -14,9 +14,19 @@ test('project Pages URLs preserve assets, anchors and queries without double pre
 });
 
 test('Markdown image and internal link rewriting handles nested nodes', () => {
-  const tree = { children: [{ children: [{ properties: { href: '/insight/test/' } }, { properties: { src: '/uploads/a.png' } }, { properties: { href: 'https://astro.build/' } }] }] };
+  const tree = {
+    children: [{
+      children: [
+        { properties: { href: '/insight/test/' } },
+        { properties: { src: '/uploads/a.png' } },
+        { properties: { href: 'https://astro.build/' } },
+        { type: 'raw', value: '<a href="/insight/a/attachments/f.sh" download>f</a><img src="/academic/x/attachments/p.svg"><a href="https://astro.build/">ext</a><a href="/blog/already/">ok</a>' },
+      ],
+    }],
+  };
   rehypeBase({ base: '/blog' })(tree);
-  assert.deepEqual(tree.children[0].children.map(n => n.properties), [{ href: '/blog/insight/test/' }, { src: '/blog/uploads/a.png' }, { href: 'https://astro.build/' }]);
+  assert.deepEqual(tree.children[0].children.slice(0, 3).map(n => n.properties), [{ href: '/blog/insight/test/' }, { src: '/blog/uploads/a.png' }, { href: 'https://astro.build/' }]);
+  assert.equal(tree.children[0].children[3].value, '<a href="/blog/insight/a/attachments/f.sh" download>f</a><img src="/blog/academic/x/attachments/p.svg"><a href="https://astro.build/">ext</a><a href="/blog/already/">ok</a>');
 });
 
 test('CMS targets the generated repository and defaults new content to drafts', () => {
