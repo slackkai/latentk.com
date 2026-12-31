@@ -19,6 +19,22 @@ test('Markdown image and internal link rewriting handles nested nodes', () => {
   assert.deepEqual(tree.children[0].children.map(n => n.properties), [{ href: '/blog/insight/test/' }, { src: '/blog/uploads/a.png' }, { href: 'https://astro.build/' }]);
 });
 
+test('Markdown raw HTML rewriting prefixes site-rooted attributes with deployment base', () => {
+  const tree = {
+    children: [
+      { type: 'raw', value: '<a href="/insight/post/attachments/file.txt" download>dl</a>' },
+      { type: 'raw', value: '<picture><img src="/academic/post/attachments/fig.svg" alt="fig"></picture>' },
+      { type: 'raw', value: '<a href="https://astro.build/">ext</a> <video poster="/uploads/p.png" src="//cdn.test/v.mp4"></video>' },
+    ],
+  };
+  rehypeBase({ base: '/blog' })(tree);
+  assert.deepEqual(tree.children.map(n => n.value), [
+    '<a href="/blog/insight/post/attachments/file.txt" download>dl</a>',
+    '<picture><img src="/blog/academic/post/attachments/fig.svg" alt="fig"></picture>',
+    '<a href="https://astro.build/">ext</a> <video poster="/blog/uploads/p.png" src="//cdn.test/v.mp4"></video>',
+  ]);
+});
+
 test('CMS targets the generated repository and defaults new content to drafts', () => {
   const cms = makeCmsConfig({ repo: 'owner/notes', siteUrl: 'https://owner.github.io', base: '/notes' });
   assert.equal(cms.backend.repo, 'owner/notes');
