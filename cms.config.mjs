@@ -1,5 +1,6 @@
 import { localizeCms } from './src/i18n/cms.mjs';
 import { locales } from './src/i18n/locales.mjs';
+import { sectionKeys } from './src/utils/theme.mjs';
 // Sveltia configuration is generated at /admin/config.yml for each deployment.
 const field = (name, label, widget = 'string', extra = {}) => ({ name, label, widget, ...extra });
 const optional = (name, label, widget = 'string', extra = {}) => field(name, label, widget, { required: false, ...extra });
@@ -75,7 +76,18 @@ export function makeCmsConfig({ repo, siteUrl, base = '/', theme }) {
         { name: 'theme', label: '主题与板块', file: 'src/data/theme.json', format: 'json', fields: [
           select('lang','界面语言',Object.keys(locales),{default:'zh'}),
           select('defaultPalette','默认配色',['blue','classic','green','mono'],{default:'blue'}),
-          field('sections','板块','object',{fields:[{"name":"academic","label":"academic","widget":"object","fields":[{"name":"enabled","label":"启用","widget":"boolean"},{"name":"label","label":"名称","widget":"string","required":false},{"name":"subtitle","label":"副标题","widget":"string","required":false},{"name":"desc","label":"简介","widget":"text","required":false},{"name":"emoji","label":"图标","widget":"string","required":false},{"name":"rotate","label":"倾斜角","widget":"string","required":false}]},{"name":"insight","label":"insight","widget":"object","fields":[{"name":"enabled","label":"启用","widget":"boolean"},{"name":"label","label":"名称","widget":"string","required":false},{"name":"subtitle","label":"副标题","widget":"string","required":false},{"name":"desc","label":"简介","widget":"text","required":false},{"name":"emoji","label":"图标","widget":"string","required":false},{"name":"rotate","label":"倾斜角","widget":"string","required":false}]},{"name":"dailies","label":"dailies","widget":"object","fields":[{"name":"enabled","label":"启用","widget":"boolean"},{"name":"label","label":"名称","widget":"string","required":false},{"name":"subtitle","label":"副标题","widget":"string","required":false},{"name":"desc","label":"简介","widget":"text","required":false},{"name":"emoji","label":"图标","widget":"string","required":false},{"name":"rotate","label":"倾斜角","widget":"string","required":false}]},{"name":"library","label":"library","widget":"object","fields":[{"name":"enabled","label":"启用","widget":"boolean"},{"name":"label","label":"名称","widget":"string","required":false},{"name":"subtitle","label":"副标题","widget":"string","required":false},{"name":"desc","label":"简介","widget":"text","required":false},{"name":"emoji","label":"图标","widget":"string","required":false},{"name":"rotate","label":"倾斜角","widget":"string","required":false}]},{"name":"projects","label":"projects","widget":"object","fields":[{"name":"enabled","label":"启用","widget":"boolean"},{"name":"label","label":"名称","widget":"string","required":false},{"name":"subtitle","label":"副标题","widget":"string","required":false},{"name":"desc","label":"简介","widget":"text","required":false},{"name":"emoji","label":"图标","widget":"string","required":false},{"name":"rotate","label":"倾斜角","widget":"string","required":false}]}] }),
+          field('sections', '板块', 'object', {
+            fields: sectionKeys.map(sec => field(sec, sec, 'object', {
+              fields: [
+                field('enabled', '启用', 'boolean'),
+                optional('label', '名称'),
+                optional('subtitle', '副标题'),
+                optional('desc', '简介', 'text'),
+                optional('emoji', '图标'),
+                optional('rotate', '倾斜角'),
+              ],
+            })),
+          }),
           optional('navLabels','入口名称','object',{fields:['home','tags','about','archive','guestbook'].map(key=>optional(key,key))}),
           field('navigation','导航顺序','list',{field:select('item','入口',['home','academic','insight','dailies','library','projects','tags','about','archive','guestbook'])}),
           field('features','功能','object',{fields:[{"name":"cms","label":"内容管理后台","widget":"boolean"},{"name":"search","label":"站内搜索","widget":"boolean"},{"name":"paletteSwitcher","label":"切换配色","widget":"boolean"},{"name":"readingProgress","label":"阅读进度","widget":"boolean"},{"name":"toc","label":"目录","widget":"boolean"},{"name":"postMeta","label":"文章信息","widget":"boolean"},{"name":"relatedPosts","label":"相关文章","widget":"boolean"},{"name":"heatmap","label":"日常热力图","widget":"boolean"},{"name":"guestbook","label":"留言页","widget":"boolean"},{"name":"nowCard","label":"最近在做","widget":"boolean"},{"name":"codeCopy","label":"代码复制","widget":"boolean"},{"name":"imageZoom","label":"查看大图","widget":"boolean"}] }),
@@ -98,6 +110,7 @@ export function makeCmsConfig({ repo, siteUrl, base = '/', theme }) {
           field('title', '站点名称'), field('tagline', '副标题'), field('description', '站点简介', 'text'),
           field('author', '作者'), field('url', '域名', 'string', { pattern: ['^https?://.+', '请输入完整 URL'] }),
           optional('github', 'GitHub 链接'), optional('email', '联系邮箱'),
+          list('signoffs', '页脚结束语'),
         ] },
         { name: 'now', label: '最近在做', file: 'src/content/now/now.md', fields: [date('updated', '更新日期'), list('doing', '在做'), list('reading', '在读'), list('listening', '在听')] },
         { name: 'about', label: '关于页', icon: 'person', file: 'src/content/about/about.md', fields: [

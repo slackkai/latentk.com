@@ -27,12 +27,16 @@ export default defineConfig({
   compressHTML: true,
   // giscus requests the preview's public CSS/fonts from its own iframe origin.
   vite: { preview: { cors: { origin: 'https://giscus.app' } } },
-  integrations: [attachments(), sections({disabled:[...Object.keys(config.sections).filter(key=>!isEnabled(key)), ...(!config.features.guestbook ? ['guestbook'] : []), ...(!config.features.cms ? ['admin'] : [])]}), mdx(), sitemap({ filter: (url) => {
-    const section = new URL(url).pathname.slice(base.replace(/\/$/, '').length).split('/')[1];
-    return section !== 'admin' && section !== '404' &&
-      !(section === 'guestbook' && !config.features.guestbook) &&
-      !(Object.hasOwn(config.sections, section) && !isEnabled(section));
-  } })],
+  integrations: (() => {
+    const disabledSections = Object.keys(config.sections).filter(key => !isEnabled(key));
+    const disabled = [...disabledSections, ...(!config.features.guestbook ? ['guestbook'] : []), ...(!config.features.cms ? ['admin'] : [])];
+    return [attachments({ disabled: disabledSections }), sections({ disabled }), mdx(), sitemap({ filter: (url) => {
+      const section = new URL(url).pathname.slice(base.replace(/\/$/, '').length).split('/')[1];
+      return section !== 'admin' && section !== '404' && section !== 'drafts' && section !== 'lab' &&
+        !(section === 'guestbook' && !config.features.guestbook) &&
+        !(Object.hasOwn(config.sections, section) && !isEnabled(section));
+    } })];
+  })(),
   markdown: {
     processor: unified({
       // Attachments next to the file, notebook flavoured native Markdown, then the :note[] / :::postit … directives (docs/SYNTAX.md).

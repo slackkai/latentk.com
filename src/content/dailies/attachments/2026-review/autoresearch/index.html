@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>对自己的 Autoresearch：寻找未定义的目标函数</title>
+  <link rel="stylesheet" href="../shared.css">
+  <style>
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .preset-btn {
+      padding: 0.14rem 0.65rem;
+      min-height: 1.85rem;
+      font-size: 0.8rem;
+      background: var(--paper-2);
+      border: 1.5px solid var(--pencil-45);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--pencil);
+    }
+
+    .preset-btn[aria-pressed='true'] {
+      background: var(--postit);
+      border: 2px solid var(--pencil);
+      font-weight: 700;
+      box-shadow: var(--shadow-hand-sm);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 0.85rem;
+      align-items: stretch;
+    }
+
+    .sliders {
+      display: grid;
+      gap: 0.68rem;
+    }
+
+    .slider-row {
+      display: grid;
+      gap: 0.18rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+    }
+
+    .slider-head small {
+      color: var(--pencil-60);
+      font-size: 0.75rem;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--marker);
+    }
+
+    .slider-row input[type='range'] {
+      width: 100%;
+      margin: 0;
+    }
+
+    .formula-box {
+      margin-top: 0.75rem;
+      padding: 0.48rem 0.6rem;
+      background: var(--paper);
+      border: 1.5px dashed var(--pencil-25);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: var(--pencil-60);
+      overflow-wrap: anywhere;
+    }
+
+    .formula-box b {
+      color: var(--pencil);
+    }
+
+    .ctrl-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    /* 右侧状态景观画布 */
+    .map-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .map-head span {
+      font-size: 0.83rem;
+      color: var(--pencil-60);
+    }
+
+    .map-canvas {
+      position: relative;
+      background: var(--paper);
+      border: 1.5px solid var(--pencil-25);
+      border-radius: 10px;
+      padding: 0.35rem;
+      flex: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .map-canvas svg {
+      display: block;
+      width: 100%;
+      max-height: 270px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulse 2.2s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.75; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* 底部实验记录 */
+    .log-panel {
+      margin-top: 0.85rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .verdict {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.6rem 0.75rem;
+      background: var(--postit);
+      border: 2px solid var(--pencil);
+      border-radius: var(--radius-wobble-sm);
+    }
+
+    .verdict.is-warn {
+      background: var(--postit-3);
+    }
+
+    .verdict.is-calm {
+      background: var(--postit-2);
+    }
+
+    .verdict-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .verdict-body p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .verdict-body small {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.78rem;
+      color: var(--pencil-60);
+    }
+
+    .history-wrap {
+      font-size: 0.82rem;
+    }
+
+    .history-wrap summary {
+      cursor: pointer;
+      color: var(--pencil-60);
+      user-select: none;
+      padding: 0.15rem 0;
+    }
+
+    .history-list {
+      margin: 0.35rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .history-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.32rem 0.5rem;
+      background: var(--paper);
+      border: 1px solid var(--pencil-12);
+      border-radius: 6px;
+      font-size: 0.79rem;
+    }
+
+    .history-list code {
+      flex: none;
+      color: var(--pen);
+      font-size: 0.73rem;
+    }
+
+    @media (max-width: 720px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="nb-stage" aria-label="自我 Autoresearch 目标函数探索器">
+    <header class="nb-head">
+      <span class="nb-tag">Self-Autoresearch · 2026</span>
+      <h1 class="nb-title">寻找那个尚未定义的目标函数</h1>
+    </header>
+
+    <div class="presets" role="group" aria-label="预设心境权重">
+      <button class="preset-btn" type="button" data-preset="now" aria-pressed="true">此刻的叠加态 (2027.01)</button>
+      <button class="preset-btn" type="button" data-preset="system" aria-pressed="false">按部就班路径</button>
+      <button class="preset-btn" type="button" data-preset="hindsight" aria-pressed="false">大一转机动假设</button>
+      <button class="preset-btn" type="button" data-preset="room" aria-pressed="false">理想中的房间</button>
+    </div>
+
+    <div class="workspace">
+      <!-- 左侧：权重滑块 -->
+      <section class="nb-panel" aria-label="目标函数权重设置">
+        <div class="sliders">
+          <label class="slider-row">
+            <span class="slider-head">
+              <span>评价与确定性 <small>排名 / 保研 / 稳妥路径</small></span>
+              <span id="vCert" class="slider-val">0.28</span>
+            </span>
+            <input id="wCert" type="range" min="0" max="100" value="58">
+          </label>
+
+          <label class="slider-row">
+            <span class="slider-head">
+              <span>折腾的乐趣 <small>小车 / 灵巧手 / 奇思妙想</small></span>
+              <span id="vTinker" class="slider-val">0.31</span>
+            </span>
+            <input id="wTinker" type="range" min="0" max="100" value="76">
+          </label>
+
+          <label class="slider-row">
+            <span class="slider-head">
+              <span>当下的松弛 <small>自然醒 / 打游戏 / 不悬着弦</small></span>
+              <span id="vEase" class="slider-val">0.19</span>
+            </span>
+            <input id="wEase" type="range" min="0" max="100" value="52">
+          </label>
+
+          <label class="slider-row">
+            <span class="slider-head">
+              <span>摆脱体系的自由 <small>自己的空间 / 不必比较</small></span>
+              <span id="vFree" class="slider-val">0.22</span>
+            </span>
+            <input id="wFree" type="range" min="0" max="100" value="74">
+          </label>
+        </div>
+
+        <div class="formula-box" id="formulaBox"></div>
+
+        <div class="ctrl-foot">
+          <button id="stepBtn" class="nb-btn is-primary" type="button">▶ 跑一轮实验</button>
+          <button id="burstBtn" class="nb-btn" type="button">↻ 连续探索 5 轮</button>
+          <button id="clearBtn" class="nb-btn is-quiet" type="button">清空轨迹</button>
+        </div>
+      </section>
+
+      <!-- 右侧：手绘状态空间图 -->
+      <section class="nb-panel map-panel" aria-label="状态空间与搜索轨迹">
+        <div class="map-head">
+          <span>状态景观：系统内外的拉扯轨迹</span>
+          <span id="statusStamp" class="nb-stamp">未收敛</span>
+        </div>
+
+        <div class="map-canvas">
+          <svg id="mapSvg" viewBox="0 0 360 250" role="img" aria-label="自我探索状态空间与迭代路径"></svg>
+        </div>
+      </section>
+    </div>
+
+    <section class="nb-panel log-panel" aria-label="本轮实验观察">
+      <div id="verdictBox" class="verdict" aria-live="polite">
+        <div class="verdict-body">
+          <p id="verdictText"></p>
+          <small id="verdictSub"></small>
+        </div>
+      </div>
+
+      <details class="history-wrap">
+        <summary id="historySummary">查看最近实验轨迹（1 轮）</summary>
+        <ul id="historyList" class="history-list"></ul>
+      </details>
+    </section>
+  </main>
+
+  <script type="module">
+    import { borrowFonts, escapeHtml, prefersReducedMotion } from '../shared.js';
+    borrowFonts();
+
+    const PRESETS = {
+      now: { label: '此刻的叠加态', cert: 58, tinker: 76, ease: 52, free: 74 },
+      system: { label: '按部就班路径', cert: 92, tinker: 36, ease: 24, free: 28 },
+      hindsight: { label: '大一转机动假设', cert: 52, tinker: 92, ease: 58, free: 66 },
+      room: { label: '理想中的房间', cert: 14, tinker: 84, ease: 92, free: 96 },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const inputs = { cert: $('wCert'), tinker: $('wTinker'), ease: $('wEase'), free: $('wFree') };
+
+    let trail = [];
+    let iterId = 0;
+    let burstTimer = null;
+
+    function getWeights() {
+      const raw = {
+        cert: Number(inputs.cert.value),
+        tinker: Number(inputs.tinker.value),
+        ease: Number(inputs.ease.value),
+        free: Number(inputs.free.value),
+      };
+      const sum = raw.cert + raw.tinker + raw.ease + raw.free || 1;
+      return {
+        raw,
+        cert: raw.cert / sum,
+        tinker: raw.tinker / sum,
+        ease: raw.ease / sum,
+        free: raw.free / sum,
+      };
+    }
+
+    /**
+     * 把四项权重映射到 2D 状态景观：
+     * x ∈ [0.08, 0.92]: 0 = 评价体系内的确定性, 1 = 体系之外的自由
+     * y ∈ [0.10, 0.90]: 0 = 心里悬着一根弦, 1 = 心安理得的松弛
+     * 关键悖论耦合：当「确定性」与「摆脱体系的自由」同时不低时，系统会产生轻微振荡与张力。
+     */
+    function targetState(w) {
+      const paradox = Math.min(w.cert, w.free) * 2; // 0..1 之间，越高说明张力越大
+      const x = 0.5 + (w.free * 0.62 + w.tinker * 0.28 - w.cert * 0.72);
+      // 只有当确定性极低且松弛极高时才真正松开那根弦；拉扯期即使松弛权重高，弦仍略紧
+      const y = 0.44 + (w.ease * 0.55 + w.tinker * 0.24 - w.cert * 0.34 - paradox * 0.26);
+      return {
+        x: Math.max(0.11, Math.min(0.89, x)),
+        y: Math.max(0.14, Math.min(0.88, y)),
+        paradox,
+      };
+    }
+
+    function diagnose(w, pos) {
+      if (w.cert >= 0.40 && w.free <= 0.20) {
+        return {
+          stamp: '局部最优 · 但不认同',
+          stampClass: 'nb-stamp is-pen',
+          boxClass: 'verdict',
+          text: '路径最清晰：排名、奖学金、保研一步步往前推。代价是目标函数由外部写好，越走近越容易怀疑自己是否认同这套标尺。',
+          sub: 'Loss_external 低，但自主度偏低。',
+        };
+      }
+      if (w.free >= 0.33 && w.ease >= 0.28 && w.cert <= 0.14) {
+        return {
+          stamp: '理想解 · 窗口未到',
+          stampClass: 'nb-stamp is-ok',
+          boxClass: 'verdict is-calm',
+          text: '一间不受打扰的小房间，累了就睡，兴致来了就摆弄小玩意。很接近想要的生活——只是在现实的时间窗口里，生计与选择权还没完全解耦。',
+          sub: '目标很明确，约束条件仍在求解中。',
+        };
+      }
+      if (w.tinker >= 0.33 && w.cert >= 0.16 && w.cert <= 0.30) {
+        return {
+          stamp: '后验视角 · 工程师解',
+          stampClass: 'nb-stamp is-ok',
+          boxClass: 'verdict is-calm',
+          text: '早点把喜欢折腾的劲头放进真实工程里：待遇不错、工作有趣、不必被持续数年的不确定性悬在半空。',
+          sub: '站在今天回望，像是一条很舒服的支线。',
+        };
+      }
+      if (pos.paradox >= 0.38 || (w.cert >= 0.20 && w.free >= 0.22)) {
+        return {
+          stamp: '未收敛 · 存在张力',
+          stampClass: 'nb-stamp',
+          boxClass: 'verdict is-warn',
+          text: '为了获得摆脱评价体系的自由，仍然得先满足评价体系的要求。两个目标互相拉扯，所以即使在休息时，心里也总悬着一根弦。',
+          sub: 'Objective Function: Undefined — 这大概正是 2026 年的真实坐标。',
+        };
+      }
+      return {
+        stamp: '探索中 · 尚未定型',
+        stampClass: 'nb-stamp is-pen',
+        boxClass: 'verdict',
+        text: '信息还在迅速过时，暂时也没有足够依据替几年后的自己拍板。先把未完成的命题留在纸上，也是一种诚实的进度。',
+        sub: '或许有些命题本来就不需要在今天收敛。',
+      };
+    }
+
+    function updateFormula(w) {
+      $('vCert').textContent = w.cert.toFixed(2);
+      $('vTinker').textContent = w.tinker.toFixed(2);
+      $('vEase').textContent = w.ease.toFixed(2);
+      $('vFree').textContent = w.free.toFixed(2);
+      $('formulaBox').innerHTML =
+        `<b>J(2026)</b> = <span style="white-space:nowrap">${w.cert.toFixed(2)}·确定性</span> + <span style="white-space:nowrap">${w.tinker.toFixed(2)}·折腾</span> + <span style="white-space:nowrap">${w.ease.toFixed(2)}·松弛</span> + <span style="white-space:nowrap">${w.free.toFixed(2)}·自由</span>`;
+    }
+
+    function renderMap(w) {
+      const target = targetState(w);
+      const current = trail[trail.length - 1] ?? { x: target.x, y: target.y, iter: 1 };
+      const diag = diagnose(w, current);
+
+      $('statusStamp').className = diag.stampClass;
+      $('statusStamp').textContent = diag.stamp;
+      $('verdictBox').className = diag.boxClass;
+      $('verdictText').textContent = diag.text;
+      $('verdictSub').textContent = diag.sub;
+
+      const W = 360, H = 250, padL = 30, padR = 26, padT = 26, padB = 30;
+      const sx = (u) => padL + u * (W - padL - padR);
+      const sy = (v) => H - padB - v * (H - padT - padB);
+      const midX = sx(0.5);
+      const midY = sy(0.5);
+
+      const pathD =
+        trail.length > 1
+          ? trail.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ')
+          : '';
+
+      const tx = sx(target.x);
+      const ty = sy(target.y);
+      const cx = sx(current.x);
+      const cy = sy(current.y);
+      const dist = Math.hypot(tx - cx, ty - cy);
+
+      const labeled = [{ x: cx, y: cy }];
+      const pastDots = trail
+        .slice(0, -1)
+        .map((p) => {
+          const px = sx(p.x), py = sy(p.y);
+          const showLabel = labeled.every((pt) => Math.hypot(pt.x - px, pt.y - py) >= 24);
+          if (showLabel) labeled.push({ x: px, y: py });
+          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.4" fill="var(--paper-2)" stroke="var(--pencil-60)" stroke-width="1.5"/>` +
+            (showLabel ? `<text x="${(px + 6).toFixed(1)}" y="${(py - 5).toFixed(1)}" fill="var(--pencil-45)" font-size="9" font-family="var(--font-mono)">#${p.iter}</text>` : '');
+        })
+        .join('');
+
+      $('mapSvg').innerHTML = `
+        <!-- 四象限淡底纹 -->
+        <rect x="${midX}" y="${padT}" width="${W - padR - midX}" height="${midY - padT}" rx="6" fill="color-mix(in srgb, var(--postit-2) 32%, transparent)"/>
+        <rect x="${padL}" y="${midY}" width="${midX - padL}" height="${H - padB - midY}" rx="6" fill="color-mix(in srgb, var(--postit-3) 26%, transparent)"/>
+
+        <!-- 理想房间的手绘等高线 -->
+        <ellipse cx="${sx(0.82)}" cy="${sy(0.80)}" rx="46" ry="30" fill="none" stroke="var(--ok)" stroke-opacity="0.28" stroke-dasharray="4 4"/>
+        <ellipse cx="${sx(0.82)}" cy="${sy(0.80)}" rx="24" ry="15" fill="none" stroke="var(--ok)" stroke-opacity="0.38" stroke-dasharray="3 3"/>
+
+        <!-- 十字虚轴 -->
+        <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" stroke="var(--pencil-25)" stroke-dasharray="4 4"/>
+        <line x1="${midX}" y1="${padT}" x2="${midX}" y2="${H - padB}" stroke="var(--pencil-25)" stroke-dasharray="4 4"/>
+
+        <!-- 坐标轴端点标注 -->
+        <text x="${padL}" y="${H - 10}" fill="var(--pencil-60)" font-size="10.5">← 体系内的确定性</text>
+        <text x="${W - padR}" y="${H - 10}" text-anchor="end" fill="var(--pencil-60)" font-size="10.5">体系外的自由 →</text>
+        <text x="${midX}" y="15" text-anchor="middle" fill="var(--pencil-60)" font-size="10.5">↑ 心安理得的松弛</text>
+        <text x="${midX}" y="${H - 10}" text-anchor="middle" fill="var(--pencil-45)" font-size="9.5">↓ 悬着一根弦</text>
+
+        <!-- 象限角注 -->
+        <text x="${W - padR - 6}" y="${padT + 15}" text-anchor="end" fill="var(--ok)" font-size="10" font-weight="700">理想中的房间</text>
+        <text x="${padL + 6}" y="${H - padB - 7}" fill="var(--marker)" font-size="10">按部就班的竞争</text>
+        <text x="${padL + 6}" y="${padT + 15}" fill="var(--pencil-45)" font-size="9.5">暂时的安稳</text>
+        <text x="${W - padR - 6}" y="${H - padB - 7}" text-anchor="end" fill="var(--pencil-45)" font-size="9.5">探索期的拉扯</text>
+
+        <!-- 梯度牵引虚线 -->
+        ${
+          dist > 8
+            ? `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="var(--pen)" stroke-width="1.6" stroke-dasharray="3 3"/>
+               <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4" fill="none" stroke="var(--pen)" stroke-width="1.5" stroke-dasharray="2 2"/>`
+            : ''
+        }
+
+        <!-- 历史探索轨迹 -->
+        ${pathD ? `<path d="${pathD}" fill="none" stroke="var(--pencil-60)" stroke-width="1.8" stroke-dasharray="5 3" stroke-linecap="round"/>` : ''}
+
+        ${pastDots}
+
+        <!-- 当前点 -->
+        ${!prefersReducedMotion() ? `<circle class="pulse-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="none" stroke="var(--marker)" stroke-width="1.6"/>` : ''}
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="var(--marker)" stroke="var(--pencil)" stroke-width="2"/>
+        <text x="${(cx + 9).toFixed(1)}" y="${(cy - 7).toFixed(1)}" fill="var(--pencil)" font-size="10.5" font-weight="700" font-family="var(--font-mono)">#${current.iter}</text>
+      `;
+    }
+
+    function renderHistory() {
+      $('historySummary').textContent = `查看最近实验轨迹（共 ${trail.length} 轮）`;
+      $('historyList').innerHTML = [...trail]
+        .reverse()
+        .slice(0, 6)
+        .map(
+          (item) => `
+          <li>
+            <code>#${item.iter}</code>
+            <span>${escapeHtml(item.note)}</span>
+          </li>`
+        )
+        .join('');
+    }
+
+    function runStep(customNote) {
+      const w = getWeights();
+      const target = targetState(w);
+      const prev = trail[trail.length - 1] ?? { x: 0.42, y: 0.42 };
+      // 模拟真实“自我反思”中的轻微随机探索噪声：张力越大，抖动越明显
+      const jitter = 0.03 + target.paradox * 0.09;
+      const nx = prev.x + (target.x - prev.x) * 0.58 + (Math.random() - 0.5) * jitter;
+      const ny = prev.y + (target.y - prev.y) * 0.58 + (Math.random() - 0.5) * jitter;
+      const pos = {
+        iter: ++iterId,
+        x: Math.max(0.11, Math.min(0.89, nx)),
+        y: Math.max(0.14, Math.min(0.88, ny)),
+        paradox: target.paradox,
+      };
+      const diag = diagnose(w, pos);
+      pos.note = customNote || `${diag.stamp}（自由 ${(pos.x * 100).toFixed(0)} · 松弛 ${(pos.y * 100).toFixed(0)}）`;
+      trail.push(pos);
+      if (trail.length > 14) trail.shift();
+      updateFormula(w);
+      renderMap(w);
+      renderHistory();
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      inputs.cert.value = String(p.cert);
+      inputs.tinker.value = String(p.tinker);
+      inputs.ease.value = String(p.ease);
+      inputs.free.value = String(p.free);
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.preset === key));
+      });
+      runStep(`切换预设「${p.label}」`);
+    }
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    Object.values(inputs).forEach((el) => {
+      el.addEventListener('input', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        const w = getWeights();
+        updateFormula(w);
+        renderMap(w);
+      });
+    });
+
+    $('stepBtn').addEventListener('click', () => runStep());
+
+    $('burstBtn').addEventListener('click', () => {
+      if (burstTimer) return;
+      let left = 5;
+      $('burstBtn').disabled = true;
+      runStep();
+      left--;
+      burstTimer = setInterval(() => {
+        if (left <= 0) {
+          clearInterval(burstTimer);
+          burstTimer = null;
+          $('burstBtn').disabled = false;
+          return;
+        }
+        runStep();
+        left--;
+      }, prefersReducedMotion() ? 220 : 380);
+    });
+
+    $('clearBtn').addEventListener('click', () => {
+      if (burstTimer) {
+        clearInterval(burstTimer);
+        burstTimer = null;
+        $('burstBtn').disabled = false;
+      }
+      trail = [];
+      iterId = 0;
+      applyPreset('now');
+    });
+
+    // 初始落在 2027.01 的叠加态
+    applyPreset('now');
+  </script>
+</body>
+</html>

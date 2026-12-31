@@ -17,9 +17,17 @@ const TOKENS = [
   '--shadow-soft', '--shadow-hand', '--shadow-hand-sm', '--radius-wobble', '--radius-wobble-sm', '--radius-pill',
 ];
 
+const ALLOWED_VIDEO_HOSTS = new Set(['www.youtube-nocookie.com', 'player.bilibili.com']);
+
 function loadFacade(link: HTMLAnchorElement) {
   const src = link.dataset.embed;
   if (!src) return;
+  try {
+    const parsed = new URL(src);
+    if (parsed.protocol !== 'https:' || !ALLOWED_VIDEO_HOSTS.has(parsed.hostname)) return;
+  } catch {
+    return;
+  }
   const frame = document.createElement('iframe');
   frame.src = src;
   frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
@@ -91,10 +99,12 @@ async function copyText(text: string) {
 
 function addCopyButton(pre: HTMLPreElement) {
   if (pre.querySelector(':scope > .code-copy')) return;
+  const copyLabel = document.body.dataset.codeCopyLabel || COPY.copy;
+  const copiedLabel = document.body.dataset.codeCopiedLabel || COPY.done;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'code-copy';
-  button.setAttribute('aria-label', COPY.copy);
+  button.setAttribute('aria-label', copyLabel);
   // 所有文字叠在同一格里，胶带宽度固定为最长的那个，切换时不会伸缩
   const label = (cls: string, text: string) => {
     const span = document.createElement('span');
@@ -104,8 +114,8 @@ function addCopyButton(pre: HTMLPreElement) {
   };
   button.append(
     label('code-copy-lang', languageName(pre.dataset.language)),
-    label('code-copy-copy', COPY.copy),
-    label('code-copy-done', COPY.done),
+    label('code-copy-copy', copyLabel),
+    label('code-copy-done', copiedLabel),
     label('code-copy-fail', document.body.dataset.copyFailed || 'Failed'),
   );
   let timer: number | undefined;
@@ -126,17 +136,26 @@ function addCopyButton(pre: HTMLPreElement) {
 }
 
 let lifecycle: AbortController | undefined;
-function init() {
+function teardown() {
   lifecycle?.abort();
   disposeNotes?.();
   disposeImages?.();
+  delete document.body?.dataset.proseBound;
+}
+function init() {
+  if (document.body?.dataset.proseBound) return;
+  teardown();
+  if (document.body) document.body.dataset.proseBound = '1';
   const root = document.querySelector<HTMLElement>('main');
   disposeNotes = root ? mountNotes(root, window) : undefined;
   disposeImages = root ? mountImages(root, window) : undefined;
   lifecycle = new AbortController();
   const { signal } = lifecycle;
   document.querySelectorAll<HTMLIFrameElement>('iframe.embed-page').forEach(frame => attach(frame, signal));
-  if (document.body.dataset.codeCopy !== 'false') document.querySelectorAll<HTMLPreElement>('.prose pre').forEach(addCopyButton);
+  if (document.body?.dataset.codeCopy !== 'false') document.querySelectorAll<HTMLPreElement>('.prose pre').forEach(addCopyButton);
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLVideoElement>('video[autoplay]').forEach(video => { video.autoplay = false; video.pause?.(); });
+  }
 }
 
 document.addEventListener('click', (event) => {
@@ -149,4 +168,4 @@ new MutationObserver(() => document.querySelectorAll<HTMLIFrameElement>('iframe.
   .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
 init();
 document.addEventListener('astro:page-load', init);
-document.addEventListener('astro:before-swap', () => { lifecycle?.abort(); disposeNotes?.(); disposeImages?.(); });
+document.addEventListener('astro:before-swap', teardown);

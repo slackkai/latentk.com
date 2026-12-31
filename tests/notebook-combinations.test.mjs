@@ -75,6 +75,8 @@ test('the real showcase renders nested blocks and source view without raw direct
 
 test('formal rendering respects project Pages base paths', async () => {
  const based=await createNotebookProcessor({base:'/theme/'});
- const {code}=await based.render(':::photos\n[![Image](/a.svg)](/original/)\n:::');
+ const {code}=await based.render(':::photos\n[![Image](/a.svg)](/original/)\n:::\n\n<figure><picture><source srcset="/a-mobile.svg 1x, /a-mobile-2x.svg 2x"><img src="/a.svg" alt=""></picture></figure>');
  assert.ok(code.includes('src="/theme/a.svg"'));assert.ok(code.includes('href="/theme/original/"'));
+ assert.ok(code.includes('srcset="/theme/a-mobile.svg 1x, /theme/a-mobile-2x.svg 2x"'), code);
+ assert.ok(!code.includes('src="/a.svg"'), code);
 });

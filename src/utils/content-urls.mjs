@@ -35,8 +35,19 @@ export function resolveContentUrl(url, dir) {
   return pathname + suffix;
 }
 
-/** Rewrite relative src/href/poster attributes in raw HTML (snippets and inline HTML in Markdown). */
+/** Rewrite every candidate URL inside an HTML srcset attribute. */
+export function rewriteSrcset(srcset, mapUrl) {
+  if (typeof srcset !== 'string' || !srcset.trim() || /^\s*data:/i.test(srcset)) return srcset;
+  return srcset.split(',').map((part) => {
+    const match = part.match(/^(\s*)(\S+)([\s\S]*)$/);
+    return match ? `${match[1]}${mapUrl(match[2])}${match[3]}` : part;
+  }).join(',');
+}
+
+/** Rewrite relative src/href/poster/srcset attributes in raw HTML (snippets and inline HTML in Markdown). */
 export function rewriteHtmlUrls(html, dir) {
   if (dir === undefined) return html;
-  return html.replace(/(\s(?:src|href|poster)\s*=\s*)(["'])([^"']*)\2/g, (match, prefix, quote, url) => `${prefix}${quote}${resolveContentUrl(url, dir)}${quote}`);
+  return html
+    .replace(/(\s(?:src|href|poster)\s*=\s*)(["'])([^"']*)\2/gi, (_match, prefix, quote, url) => `${prefix}${quote}${resolveContentUrl(url, dir)}${quote}`)
+    .replace(/(\ssrcset\s*=\s*)(["'])([^"']*)\2/gi, (_match, prefix, quote, value) => `${prefix}${quote}${rewriteSrcset(value, url => resolveContentUrl(url, dir))}${quote}`);
 }

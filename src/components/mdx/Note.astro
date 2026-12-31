@@ -1,4 +1,5 @@
 ---
+import { t } from '../../i18n';
 /**
  * 页边批注。MDX 用法：
  *   import Note from '../../components/mdx/Note.astro';
@@ -10,7 +11,7 @@ const id = 'note-' + crypto.randomUUID();
 ---
 
 <span class="note-wrap">
-  <input type="checkbox" class="note-toggle" aria-label="注释" id={id} aria-controls={id + '-body'} />
+  <input type="checkbox" class="note-toggle" aria-label={t.md.note} id={id} aria-controls={id + '-body'} />
   <label class="note-ref" for={id}></label>
   <span class="note" id={id + '-body'}><slot /></span>
 </span>

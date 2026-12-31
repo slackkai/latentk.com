@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>十二月桌面：两个并排的窗口</title>
+  <link rel="stylesheet" href="../shared.css">
+  <style>
+    .split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      align-items: stretch;
+    }
+
+    .win {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .win-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.7rem;
+      background: var(--paper);
+      border-bottom: 2px solid var(--pencil);
+      flex-wrap: wrap;
+    }
+
+    .dots {
+      display: inline-flex;
+      gap: 0.28rem;
+      margin-right: 0.15rem;
+    }
+
+    .dots i {
+      width: 0.56rem;
+      height: 0.56rem;
+      border-radius: 50%;
+      border: 1.5px solid var(--pencil);
+      background: var(--paper-2);
+    }
+
+    .dots i:nth-child(1) { background: var(--postit-3); }
+    .dots i:nth-child(2) { background: var(--postit); }
+    .dots i:nth-child(3) { background: var(--postit-2); }
+
+    .win-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      flex: 1;
+      min-width: 8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .win-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding: 0.72rem 0.8rem 0.8rem;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.1rem 0.55rem;
+      min-height: 1.7rem;
+      font-size: 0.8rem;
+      background: var(--paper);
+      border: 1.5px solid var(--pencil-45);
+      border-radius: 6px 9px 7px 8px / 8px 7px 9px 6px;
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-selected='true'] {
+      background: var(--postit);
+      border: 2px solid var(--pencil);
+      font-weight: 700;
+    }
+
+    .sketch-box {
+      padding: 0.45rem 0.55rem;
+      background: var(--paper);
+      border: 1.5px dashed var(--pencil-25);
+      border-radius: 8px;
+    }
+
+    .sketch-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .sketch-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-top: 0.28rem;
+      font-size: 0.76rem;
+      color: var(--pencil-60);
+    }
+
+    .syllabus {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.32rem;
+    }
+
+    .syllabus button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+      padding: 0.32rem 0.5rem;
+      font-size: 0.84rem;
+      background: var(--paper);
+      border: 1.5px solid var(--pencil-25);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .syllabus button:hover {
+      border-color: var(--pencil);
+    }
+
+    .syllabus button[aria-pressed='true'] {
+      background: color-mix(in srgb, var(--postit-2) 55%, var(--paper-2));
+      border-color: var(--ok);
+      color: var(--pencil-60);
+    }
+
+    .syllabus button[aria-pressed='true'] .topic-label {
+      text-decoration: line-through;
+    }
+
+    .chk {
+      flex: none;
+      width: 1rem;
+      height: 1rem;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1.5px solid var(--pencil);
+      border-radius: 4px;
+      background: var(--paper-2);
+      color: var(--marker);
+    }
+
+    .topic-meta {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--pencil-45);
+    }
+
+    .meter-wrap {
+      margin-top: auto;
+      padding-top: 0.45rem;
+      border-top: 1.5px dashed var(--pencil-12);
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 0.32rem;
+    }
+
+    .meter-track {
+      height: 0.62rem;
+      background: var(--paper);
+      border: 1.5px solid var(--pencil);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--pen);
+      transition: width 0.25s ease;
+    }
+
+    .study-note {
+      margin: 0.42rem 0 0;
+      font-size: 0.8rem;
+      color: var(--pencil-60);
+      min-height: 1.5em;
+    }
+
+    /* 右侧 Agent 窗口 */
+    .mode-switch {
+      display: inline-flex;
+      border: 1.5px solid var(--pencil);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--paper-2);
+    }
+
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      padding: 0.1rem 0.55rem;
+      font-size: 0.76rem;
+      cursor: pointer;
+      line-height: 1.5;
+    }
+
+    .mode-switch button[aria-pressed='true'] {
+      background: var(--pencil);
+      color: var(--paper-2);
+      font-weight: 700;
+    }
+
+    .agent-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.42rem 0.58rem;
+      background: var(--postit);
+      border: 1.5px solid var(--pencil);
+      border-radius: var(--radius-wobble-sm);
+      font-size: 0.8rem;
+    }
+
+    .agent-banner.is-flood {
+      background: var(--postit-3);
+      border-color: var(--marker);
+    }
+
+    .agent-banner.is-calm {
+      background: var(--postit-2);
+      border-color: var(--ok);
+    }
+
+    .word-count {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--marker);
+    }
+
+    .agent-banner.is-calm .word-count {
+      color: var(--ok);
+    }
+
+    .log-stream {
+      flex: 1;
+      max-height: 14.2rem;
+      min-height: 11.5rem;
+      overflow-y: auto;
+      padding: 0.5rem 0.58rem;
+      background: var(--paper);
+      border: 1.5px solid var(--pencil-25);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+      scrollbar-width: thin;
+    }
+
+    .log-msg {
+      padding: 0.42rem 0.55rem;
+      background: var(--paper-2);
+      border: 1.5px solid var(--pencil-25);
+      border-left: 3px solid var(--pen);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    .log-msg.is-new {
+      border-left-color: var(--marker);
+    }
+
+    .log-msg-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--pencil-60);
+      margin-bottom: 0.18rem;
+    }
+
+    .log-msg-head b {
+      color: var(--pencil);
+    }
+
+    .log-msg p {
+      margin: 0;
+      color: var(--pencil);
+    }
+
+    .log-msg .log-extra {
+      margin-top: 0.18rem;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--pencil-45);
+    }
+
+    /* 看板模式 */
+    .dash-view {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      flex: 1;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .kpi {
+      padding: 0.42rem 0.5rem;
+      background: var(--paper);
+      border: 1.5px solid var(--pencil-25);
+      border-radius: 8px;
+    }
+
+    .kpi small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--pencil-60);
+    }
+
+    .kpi strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: clamp(0.82rem, 3.6vw, 0.98rem);
+      white-space: nowrap;
+      margin-top: 0.05rem;
+    }
+
+    .spark-card {
+      padding: 0.45rem 0.55rem;
+      background: var(--paper);
+      border: 1.5px solid var(--pencil-25);
+      border-radius: 8px;
+    }
+
+    .spark-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--pencil-60);
+      margin-bottom: 0.25rem;
+    }
+
+    .spark-card svg {
+      display: block;
+      width: 100%;
+      height: 76px;
+      overflow: visible;
+    }
+
+    .dash-bullets {
+      margin: 0;
+      padding: 0 0 0 1.15rem;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    .dash-bullets li + li {
+      margin-top: 0.18rem;
+    }
+
+    .agent-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 0.45rem;
+      border-top: 1.5px dashed var(--pencil-12);
+    }
+
+    /* 底部注意力对照条 */
+    .tension-bar {
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.8rem;
+      background: var(--paper-2);
+      border: 2px solid var(--pencil);
+      border-radius: var(--radius-wobble-sm);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .tension-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .tension-row input[type='range'] {
+      flex: 1;
+      min-width: 10rem;
+    }
+
+    .tension-readout {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--pencil-60);
+    }
+
+    .tension-readout b {
+      color: var(--pencil);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .split {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="nb-stage" aria-label="十二月桌面双窗口模拟">
+    <header class="nb-head">
+      <span class="nb-tag">2026.12 · 寝室屏幕</span>
+      <h1 class="nb-title">两个并排的窗口：碳基期末复习 ⇄ 硅基灵巧手仿真</h1>
+      <div class="nb-actions">
+        <button id="toggleAuto" class="nb-btn" type="button" aria-pressed="false">▶ 自动跑仿真</button>
+        <button id="resetAll" class="nb-btn is-quiet" type="button">↺ 重置</button>
+      </div>
+    </header>
+
+    <div class="split">
+      <!-- 左侧：期末复习窗口 -->
+      <section class="nb-panel win" aria-label="期末复习窗口">
+        <div class="win-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="win-name">期末周 · 碳基学习窗口</span>
+          <span id="examBadge" class="nb-stamp">复习中</span>
+        </div>
+
+        <div class="win-body">
+          <div class="tabs" role="tablist" aria-label="复习课程切换">
+            <button id="tabShip" class="tab-btn" type="button" role="tab" aria-selected="true">船舶快速性</button>
+            <button id="tabStruct" class="tab-btn" type="button" role="tab" aria-selected="false">结构力学</button>
+          </div>
+
+          <div class="sketch-box" id="courseDiagram" aria-hidden="true"></div>
+
+          <ul id="syllabusList" class="syllabus" aria-label="章节复习清单"></ul>
+
+          <div class="meter-wrap">
+            <div class="meter-head">
+              <span>已掌握进度：<strong id="studyProgressText" class="mono">2 / 8</strong></span>
+              <button id="studyNextBtn" class="nb-btn is-primary" type="button">啃完下一节</button>
+            </div>
+            <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="2" id="studyBarWrap">
+              <div class="meter-fill" id="studyFill" style="width: 25%"></div>
+            </div>
+            <p class="study-note" id="studyNote">按节奏复习中，平均阅读速度约 120 字 / 分钟。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：工作站 Agent 窗口 -->
+      <section class="nb-panel win" aria-label="工作站 Agent 灵巧手仿真窗口">
+        <div class="win-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="win-name">workstation · dexterous-agent</span>
+          <div class="mode-switch" role="group" aria-label="Agent 视图切换">
+            <button id="modeLog" type="button" aria-pressed="true">原始消息</button>
+            <button id="modeDash" type="button" aria-pressed="false">看板模式</button>
+          </div>
+        </div>
+
+        <div class="win-body">
+          <div id="agentBanner" class="agent-banner">
+            <span id="agentBannerText">未读汇报：<span id="unreadWords" class="word-count">6,840 字</span>（2 轮迭代）</span>
+            <span id="agentStamp" class="nb-stamp is-pen">持续输出中</span>
+          </div>
+
+          <!-- 视图 1：原始万字消息流 -->
+          <div id="logView" class="log-stream" aria-live="polite"></div>
+
+          <!-- 视图 2：看板视图 -->
+          <div id="dashView" class="dash-view" hidden>
+            <div class="kpi-grid">
+              <div class="kpi">
+                <small>当前迭代</small>
+                <strong id="kpiIter">#14</strong>
+              </div>
+              <div class="kpi">
+                <small>抓取成功率</small>
+                <strong id="kpiRate">68.4%</strong>
+              </div>
+              <div class="kpi">
+                <small>已折叠字数</small>
+                <strong id="kpiSaved">0.7 万字</strong>
+              </div>
+            </div>
+
+            <div class="spark-card">
+              <div class="spark-head">
+                <span>灵巧手在手旋转 · 仿真成功率轨迹</span>
+                <span id="sparkDelta" class="mono">+4.2%</span>
+              </div>
+              <svg id="sparkSvg" viewBox="0 0 280 76" role="img" aria-label="仿真成功率趋势图"></svg>
+            </div>
+
+            <ul id="dashBullets" class="dash-bullets"></ul>
+          </div>
+
+          <div class="agent-foot">
+            <span id="agentRateText" class="mono" style="font-size:0.75rem;color:var(--pencil-60)">均速 ~4,900 字 / 轮</span>
+            <div class="nb-actions">
+              <button id="stepAgentBtn" class="nb-btn" type="button">+ 跑一轮迭代</button>
+              <button id="quickDashBtn" class="nb-btn is-primary" type="button">做成看板</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="tension-bar" aria-label="注意力分配">
+      <div class="tension-row">
+        <span>专注期末复习</span>
+        <input id="focusSlider" type="range" min="0" max="100" value="50" aria-label="在期末复习与 Agent 仿真之间拨动注意力">
+        <span>盯着 Agent 跑仿真</span>
+      </div>
+      <p id="tensionReadout" class="tension-readout">
+        此刻是 <b>50% / 50% 的荒诞并排</b>：左边每啃透一个公式要二十分钟，右边一眨眼已经发来几千字实验报告。
+      </p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { borrowFonts, escapeHtml, prefersReducedMotion } from '../shared.js';
+    borrowFonts();
+
+    const COURSES = {
+      ship: {
+        name: '船舶快速性',
+        topics: [
+          { id: 's1', title: '摩擦阻力与相当平板假说', tag: 'Ch.2', done: true, note: '雷诺数和表面粗糙度补贴，勉强还能记牢。' },
+          { id: 's2', title: '兴波阻力与傅汝德数 Fr 驼峰', tag: 'Ch.3', done: true, note: '船首船尾波系干扰，曲线画出来倒是挺优雅。' },
+          { id: 's3', title: '螺旋桨敞水特性曲线 Kt / Kq', tag: 'Ch.6', done: false, note: '进速系数 J 一变，效率曲线也跟着拐弯。' },
+          { id: 's4', title: '船体—螺旋桨相互干扰与配合', tag: 'Ch.8', done: false, note: '伴流分数、推力减额……考前一定要再过一遍。' },
+        ],
+      },
+      struct: {
+        name: '结构力学',
+        topics: [
+          { id: 'm1', title: '静定多跨梁剪力图与弯矩图', tag: 'Ch.3', done: false, note: '先拆附属部分再算基本部分，画图别把正负号标反。' },
+          { id: 'm2', title: '虚功原理与图乘法求位移', tag: 'Ch.5', done: false, note: '形心位置乘以对应纵标，面积公式又得默写一遍。' },
+          { id: 'm3', title: '力法解超静定刚架', tag: 'Ch.6', done: false, note: '解除多余约束列典型方程，对称结构能省一半计算量。' },
+          { id: 'm4', title: '位移法与力矩分配法', tag: 'Ch.7', done: false, note: '转动刚度、分配系数、传递系数——终于看到章节末尾了。' },
+        ],
+      },
+    };
+
+    const AGENT_ITERATIONS = [
+      {
+        iter: 13, words: 3120, rate: 64.2,
+        title: '基线策略微调与接触力权重诊断',
+        snippet: '完成 4,096 并行环境 1,500 万步 rollout：指尖滑移惩罚系数由 0.08 调至 0.14 后，拇指—食指对捏稳定性提升，但无名指在 90° 翻转阶段出现 18.7% 脱接触……（下文附 12 张接触力统计表与 6 段轨迹回放分析）',
+        bullets: ['拇指—食指稳定接触时长 +14%', '90° 翻转阶段无名指仍偶发滑脱', '下一步：增加指腹摩擦系数域随机化'],
+      },
+      {
+        iter: 14, words: 3720, rate: 68.4,
+        title: '域随机化范围扩展与手腕姿态约束',
+        snippet: '本轮自动生成 4 组超参对照，对比摩擦系数 [0.4, 1.2] 与物体质量 ±25% 扰动下的策略鲁棒性。第 3 组在长时程旋转任务中收敛最快，但在关节力矩上限附近出现轻微高频抖动，已补充动作平滑项分析……（完整消融报告共 3,720 字）',
+        bullets: ['抓取成功率 64.2% → 68.4%（+4.2%）', '动作平滑正则有效抑制腕关节抖动', '下一步：引入非对称特权观察（触觉法向力）'],
+      },
+      {
+        iter: 15, words: 5480, rate: 73.1,
+        title: '非对称 Actor-Critic 触觉特征蒸馏',
+        snippet: 'Teacher 策略接入精确接触点与物体角速度后，成功率跃升至 79.6%；Student 端通过历史本体感觉 + 16 维指尖触觉序列蒸馏，目前达到 73.1%。详细排查了 7 类典型失败案例：其中 4 类来自拇指外展角极限……（附完整失败样本分类表，共 5,480 字）',
+        bullets: ['Student 蒸馏策略升至 73.1%（+4.7%）', '定位到拇指外展限位导致的主要失误', '下一步：重标定拇指基节软限位与课程难度'],
+      },
+      {
+        iter: 16, words: 7850, rate: 77.8,
+        title: '课程学习分阶段物体几何泛化',
+        snippet: '自动构造 18 种不规则刚体（棱柱、细长圆柱、偏心多面体）做渐进式课程训练。前期收敛平稳，第 3 阶段引入偏心细杆时策略出现 200 epoch 平台期，随后自发涌现出“先轻托再旋正”的二次调整动作……（含 18 个物体逐项评测日志，共 7,850 字）',
+        bullets: ['18 类不规则物体平均成功率 77.8%', '策略自发学会“轻托—重抓”恢复动作', '汇报长度已突破单轮 7,800 字'],
+      },
+      {
+        iter: 17, words: 9420, rate: 81.5,
+        title: 'Sim-to-Real 延迟注入与执行器带宽建模',
+        snippet: '注入 15–30 ms 控制链路延迟与一阶低通伺服响应模型后，旧策略掉点 11.4%；经过两轮延迟感知重训，新策略在 25 ms 抖动下恢复至 81.5%，且力矩峰值下降 19%。已同步整理 9 个诊断脚本与参数变更 diff……（完整报告共 9,420 字）',
+        bullets: ['25 ms 控制延迟下稳住 81.5% 成功率', '关节力矩峰值降低 19%，更利于真机部署', '下一步：准备导出 ONNX 并在真机上做开环安全检查'],
+      },
+      {
+        iter: 18, words: 11260, rate: 84.9,
+        title: '长时程连续旋转与异常恢复基准测试',
+        snippet: '连续 30 秒在手操作压力测试通过率达 84.9%，自动汇总了 6 组不同随机种子的置信区间、关节温度估算与 14 条后续改进假设。若继续以纯文本汇报，单次阅读预计耗时 28 分钟……（完整报告共 11,260 字）',
+        bullets: ['30 秒长时程测试达 84.9%（较基线 +20.7%）', '整理出 14 条后续实验假设，待人工拍板优先级', '结论：确实非常需要一个看板'],
+      },
+    ];
+
+    let activeCourse = 'ship';
+    let agentMode = 'log'; // 'log' | 'dash'
+    let iterCount = 2; // starts with Iter #13 and #14
+    let autoTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function allTopics() {
+      return [...COURSES.ship.topics, ...COURSES.struct.topics];
+    }
+
+    function renderDiagram() {
+      const box = $('courseDiagram');
+      const doneInCourse = COURSES[activeCourse].topics.filter((t) => t.done).length;
+      if (activeCourse === 'ship') {
+        const waveAmp = 5 + doneInCourse * 1.4;
+        box.innerHTML = `
+          <svg viewBox="0 0 280 76" fill="none">
+            <path d="M12 52 Q 42 ${52 - waveAmp} 72 52 T 132 52 T 192 52 T 252 52" stroke="var(--pen)" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M74 48 L96 26 L192 26 L210 48 Z" fill="var(--postit)" stroke="var(--pencil)" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M118 26 L124 14 L162 14 L166 26" fill="var(--paper-2)" stroke="var(--pencil)" stroke-width="1.8" stroke-linejoin="round"/>
+            <line x1="216" y1="36" x2="254" y2="36" stroke="var(--marker)" stroke-width="2"/>
+            <path d="M248 31 L256 36 L248 41" stroke="var(--marker)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="218" y="28" fill="var(--marker)" font-size="10" font-family="var(--font-mono)">v, Fr</text>
+            <text x="16" y="22" fill="var(--pencil-60)" font-size="10" font-family="var(--font-mono)">Rt = Rf + Rr</text>
+          </svg>
+          <div class="sketch-caption">
+            <span>手绘草图 · 船体阻力与兴波</span>
+            <span class="mono">${doneInCourse}/4 节已勾选</span>
+          </div>`;
+      } else {
+        const bend = 22 + doneInCourse * 4;
+        box.innerHTML = `
+          <svg viewBox="0 0 280 76" fill="none">
+            <line x1="34" y1="28" x2="246" y2="28" stroke="var(--pencil)" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="34,28 24,42 44,42" fill="var(--postit)" stroke="var(--pencil)" stroke-width="1.8"/>
+            <polygon points="246,28 236,42 256,42" fill="var(--postit)" stroke="var(--pencil)" stroke-width="1.8"/>
+            <path d="M34 34 Q 140 ${34 + bend} 246 34" fill="color-mix(in srgb, var(--postit-3) 55%, transparent)" stroke="var(--marker)" stroke-width="2"/>
+            <line x1="140" y1="8" x2="140" y2="24" stroke="var(--pen)" stroke-width="2"/>
+            <path d="M135 19 L140 25 L145 19" stroke="var(--pen)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="148" y="17" fill="var(--pen)" font-size="10" font-family="var(--font-mono)">q(x)</text>
+            <text x="115" y="66" fill="var(--marker)" font-size="10" font-family="var(--font-mono)">Mmax = ql²/8</text>
+          </svg>
+          <div class="sketch-caption">
+            <span>手绘草图 · 简支梁弯矩图</span>
+            <span class="mono">${doneInCourse}/4 节已勾选</span>
+          </div>`;
+      }
+    }
+
+    function renderStudy(noteOverride) {
+      $('tabShip').setAttribute('aria-selected', String(activeCourse === 'ship'));
+      $('tabStruct').setAttribute('aria-selected', String(activeCourse === 'struct'));
+      renderDiagram();
+
+      const list = $('syllabusList');
+      const items = COURSES[activeCourse].topics;
+      list.innerHTML = items
+        .map(
+          (t) => `
+          <li>
+            <button type="button" data-id="${t.id}" aria-pressed="${t.done}">
+              <span class="chk" aria-hidden="true">${t.done ? '✓' : ''}</span>
+              <span class="topic-label">${escapeHtml(t.title)}</span>
+              <span class="topic-meta">${t.tag}</span>
+            </button>
+          </li>`
+        )
+        .join('');
+
+      const all = allTopics();
+      const done = all.filter((t) => t.done).length;
+      const pct = Math.round((done / all.length) * 100);
+      $('studyProgressText').textContent = `${done} / ${all.length}`;
+      $('studyFill').style.width = `${pct}%`;
+      $('studyBarWrap').setAttribute('aria-valuenow', String(done));
+      $('studyNextBtn').disabled = done === all.length;
+
+      const badge = $('examBadge');
+      if (done === all.length) {
+        badge.textContent = '能上考场了';
+        badge.className = 'nb-stamp is-ok';
+      } else if (done >= 5) {
+        badge.textContent = '渐入佳境';
+        badge.className = 'nb-stamp is-pen';
+      } else {
+        badge.textContent = '考前抢救中';
+        badge.className = 'nb-stamp';
+      }
+
+      if (noteOverride) {
+        $('studyNote').textContent = noteOverride;
+      } else if (done === all.length) {
+        $('studyNote').textContent = '两门课的重点都过了一遍——先把期末考完再说吧哈哈。';
+      }
+    }
+
+    function renderAgent() {
+      const shown = AGENT_ITERATIONS.slice(0, iterCount);
+      const totalWords = shown.reduce((sum, item) => sum + item.words, 0);
+      const latest = shown[shown.length - 1];
+      const first = shown[0];
+      const isDash = agentMode === 'dash';
+
+      $('modeLog').setAttribute('aria-pressed', String(!isDash));
+      $('modeDash').setAttribute('aria-pressed', String(isDash));
+      $('logView').hidden = isDash;
+      $('dashView').hidden = !isDash;
+      $('quickDashBtn').textContent = isDash ? '看原始消息' : '做成看板';
+
+      const banner = $('agentBanner');
+      const stamp = $('agentStamp');
+      const wordsStr = totalWords.toLocaleString('zh-CN');
+
+      if (isDash) {
+        banner.className = 'agent-banner is-calm';
+        $('agentBannerText').innerHTML = `看板已接管：折叠 <span class="word-count">${wordsStr} 字</span> 冗长日志，只看指标与结论。`;
+        stamp.className = 'nb-stamp is-ok';
+        stamp.textContent = '可读多了 ✓';
+      } else if (totalWords >= 12000) {
+        banner.className = 'agent-banner is-flood';
+        $('agentBannerText').innerHTML = `未读汇报：<span class="word-count">${wordsStr} 字</span>（${shown.length} 轮迭代）`;
+        stamp.className = 'nb-stamp';
+        stamp.textContent = '读不过来了！';
+      } else {
+        banner.className = 'agent-banner';
+        $('agentBannerText').innerHTML = `未读汇报：<span class="word-count">${wordsStr} 字</span>（${shown.length} 轮迭代）`;
+        stamp.className = 'nb-stamp is-pen';
+        stamp.textContent = '持续汇报中';
+      }
+
+      // Raw log stream (newest first so new iterations are immediately visible)
+      $('logView').innerHTML = [...shown]
+        .reverse()
+        .map(
+          (item, idx) => `
+          <article class="log-msg ${idx === 0 ? 'is-new' : ''}">
+            <div class="log-msg-head">
+              <b>Iter #${item.iter} · ${escapeHtml(item.title)}</b>
+              <span>+${item.words.toLocaleString('zh-CN')} 字</span>
+            </div>
+            <p>${escapeHtml(item.snippet)}</p>
+            <div class="log-extra">grasp_success=${item.rate.toFixed(1)}% · env=4096 · status=done</div>
+          </article>`
+        )
+        .join('');
+
+      // Dashboard mode
+      $('kpiIter').textContent = `#${latest.iter}`;
+      $('kpiRate').textContent = `${latest.rate.toFixed(1)}%`;
+      $('kpiSaved').textContent = `${(totalWords / 10000).toFixed(2)} 万字`;
+      const delta = latest.rate - first.rate;
+      $('sparkDelta').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`;
+
+      // Sparkline SVG
+      const W = 280, H = 76, padL = 34, padR = 14, padT = 12, padB = 18;
+      const minY = 58, maxY = 90;
+      const px = (i) =>
+        shown.length === 1
+          ? (padL + W - padR) / 2
+          : padL + (i / (shown.length - 1)) * (W - padL - padR);
+      const py = (v) => H - padB - ((v - minY) / (maxY - minY)) * (H - padT - padB);
+      const d = shown.map((it, i) => `${i === 0 ? 'M' : 'L'}${px(i).toFixed(1)},${py(it.rate).toFixed(1)}`).join(' ');
+      $('sparkSvg').innerHTML = `
+        <line x1="${padL}" y1="${py(65)}" x2="${W - padR}" y2="${py(65)}" stroke="var(--pencil-12)" stroke-dasharray="3 3"/>
+        <line x1="${padL}" y1="${py(80)}" x2="${W - padR}" y2="${py(80)}" stroke="var(--pencil-12)" stroke-dasharray="3 3"/>
+        <text x="2" y="${py(80) + 3}" fill="var(--pencil-45)" font-size="9" font-family="var(--font-mono)">80%</text>
+        <text x="2" y="${py(65) + 3}" fill="var(--pencil-45)" font-size="9" font-family="var(--font-mono)">65%</text>
+        <path d="${d}" fill="none" stroke="var(--marker)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${shown
+          .map(
+            (it, i) => `
+            <circle cx="${px(i).toFixed(1)}" cy="${py(it.rate).toFixed(1)}" r="${i === shown.length - 1 ? 4.2 : 3}" fill="${i === shown.length - 1 ? 'var(--marker)' : 'var(--paper-2)'}" stroke="var(--pencil)" stroke-width="1.6"/>
+            <text x="${px(i).toFixed(1)}" y="${H - 4}" text-anchor="middle" fill="var(--pencil-60)" font-size="9" font-family="var(--font-mono)">#${it.iter}</text>`
+          )
+          .join('')}
+      `;
+
+      $('dashBullets').innerHTML = latest.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+      const avgWords = Math.round(totalWords / shown.length);
+      $('agentRateText').textContent = `均速 ~${avgWords.toLocaleString('zh-CN')} 字 / 轮`;
+      $('stepAgentBtn').disabled = iterCount >= AGENT_ITERATIONS.length;
+      updateTension();
+    }
+
+    function updateTension() {
+      const val = Number($('focusSlider').value);
+      const shown = AGENT_ITERATIONS.slice(0, iterCount);
+      const totalWords = shown.reduce((s, x) => s + x.words, 0);
+      const done = allTopics().filter((t) => t.done).length;
+      let text = '';
+      if (val <= 25) {
+        text = `把注意力拉回期末（<b>${100 - val}% 复习</b>）：老老实实推完 ${done}/8 节公式；但眼角余光还是能看见右边又多了 ${totalWords.toLocaleString('zh-CN')} 字。`;
+      } else if (val >= 75) {
+        text = `把注意力交给灵巧手（<b>${val}% 仿真</b>）：看着策略一路涨到 ${shown.at(-1).rate.toFixed(1)}% 确实很上头——直到切回左边发现结构力学还有 ${4 - COURSES.struct.topics.filter((t) => t.done).length} 章没动。`;
+      } else {
+        text = `此刻是 <b>${100 - val}% / ${val}% 的荒诞并排</b>：左边按分钟算着期末复习进度，右边按万字吐出自主科研报告。`;
+      }
+      $('tensionReadout').innerHTML = text;
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      $('toggleAuto').setAttribute('aria-pressed', 'false');
+      $('toggleAuto').textContent = '▶ 自动跑仿真';
+    }
+
+    $('tabShip').addEventListener('click', () => { activeCourse = 'ship'; renderStudy(); });
+    $('tabStruct').addEventListener('click', () => { activeCourse = 'struct'; renderStudy(); });
+
+    $('syllabusList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-id]');
+      if (!btn) return;
+      const topic = COURSES[activeCourse].topics.find((t) => t.id === btn.dataset.id);
+      if (!topic) return;
+      topic.done = !topic.done;
+      renderStudy(topic.done ? `✓ ${topic.note}` : `取消勾选「${topic.title}」，稍后再看一遍。`);
+      updateTension();
+    });
+
+    $('studyNextBtn').addEventListener('click', () => {
+      let next = COURSES[activeCourse].topics.find((t) => !t.done);
+      if (!next) {
+        activeCourse = activeCourse === 'ship' ? 'struct' : 'ship';
+        next = COURSES[activeCourse].topics.find((t) => !t.done);
+      }
+      if (next) {
+        next.done = true;
+        renderStudy(`✓ 已复习「${next.title}」：${next.note}`);
+        updateTension();
+      }
+    });
+
+    $('modeLog').addEventListener('click', () => { agentMode = 'log'; renderAgent(); });
+    $('modeDash').addEventListener('click', () => { agentMode = 'dash'; renderAgent(); });
+    $('quickDashBtn').addEventListener('click', () => {
+      agentMode = agentMode === 'log' ? 'dash' : 'log';
+      renderAgent();
+    });
+
+    $('stepAgentBtn').addEventListener('click', () => {
+      if (iterCount < AGENT_ITERATIONS.length) {
+        iterCount++;
+        renderAgent();
+      }
+      if (iterCount >= AGENT_ITERATIONS.length) stopAuto();
+    });
+
+    $('toggleAuto').addEventListener('click', () => {
+      if (autoTimer) {
+        stopAuto();
+        return;
+      }
+      if (iterCount >= AGENT_ITERATIONS.length) iterCount = 1;
+      $('toggleAuto').setAttribute('aria-pressed', 'true');
+      $('toggleAuto').textContent = '⏸ 暂停仿真';
+      renderAgent();
+      autoTimer = setInterval(() => {
+        if (iterCount < AGENT_ITERATIONS.length) {
+          iterCount++;
+          renderAgent();
+        } else {
+          stopAuto();
+        }
+      }, prefersReducedMotion() ? 2200 : 1800);
+    });
+
+    $('focusSlider').addEventListener('input', updateTension);
+
+    $('resetAll').addEventListener('click', () => {
+      stopAuto();
+      COURSES.ship.topics.forEach((t, i) => { t.done = i < 2; });
+      COURSES.struct.topics.forEach((t) => { t.done = false; });
+      activeCourse = 'ship';
+      agentMode = 'log';
+      iterCount = 2;
+      $('focusSlider').value = '50';
+      renderStudy('按节奏复习中，平均阅读速度约 120 字 / 分钟。');
+      renderAgent();
+    });
+
+    renderStudy();
+    renderAgent();
+  </script>
+</body>
+</html>
