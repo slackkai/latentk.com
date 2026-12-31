@@ -92,6 +92,7 @@ export const en: UI = {
     status: { todo: 'To read', reading: 'Reading', done: 'Done' },
     rating: (n) => `Rating ${n} / 5`,
     author: 'By ',
+    reviewed: 'Checked: ',
     searchPlaceholder: 'Search title / author / tags…',
     searchLabel: 'Search the library',
     sortDate: 'Newest',
@@ -180,6 +181,8 @@ export const en: UI = {
   md: {
     viewer: {"zoomIn":"Zoom in","zoomOut":"Zoom out","reset":"Reset","fullscreen":"Fullscreen","exitFullscreen":"Exit fullscreen","fitViewport":"Fit to screen","restoreHeight":"Restore height"},
     readNote: "Read note",
+    copy: "Copy",
+    copied: "Copied",
     copyFailed: "Copy failed",
     zoom: "View larger image",
     closeImage: "Close image",

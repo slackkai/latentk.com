@@ -603,7 +603,7 @@ html[data-theme='dark'] .prose pre {
    fill-mode 用 backwards：动画结束后回到正常样式，不覆盖 hover 时的 transform */
 .reveal {
   animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 55ms);
+  animation-delay: min(calc(var(--i, 0) * 55ms), 600ms);
 }
 
 /* View Transitions：主内容淡入上移 */

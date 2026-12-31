@@ -128,6 +128,11 @@ test('embeds: same-origin pages and inlined snippets', async () => {
   assert.equal(await render('::embed[图]{snippet=./attachments/figure.html}'),
     '<div class="embed-snippet"><figure><img src="/projects/demo/attachments/plot.svg" alt=""><figcaption>Plot</figcaption></figure>\n<p class="embed-caption">图</p></div>');
   await assert.rejects(render('::embed{snippet=./attachments/missing.html}'), /Embed snippet not found/);
+  warnings.length = 0;
+  assert.ok((await render('::embed{snippet=../../../../package.json}')).startsWith('<p>::embed'), 'snippet cannot escape attachments/');
+  assert.ok((await render('::embed{page="javascript:alert(1)//"}')).startsWith('<p>::embed'), 'unsafe embed scheme rejected');
+  assert.ok((await render('::embed{page=/admin/}')).startsWith('<p>::embed'), 'admin path rejected');
+  assert.equal(warnings.length, 3);
 });
 
 test('bookmarks show the host and open external links in a new tab', async () => {
@@ -137,7 +142,9 @@ test('bookmarks show the host and open external links in a new tab', async () =>
   assert.ok((await render('::bookmark{url=../other/}')).includes('href="/projects/other/"'));
   warnings.length = 0;
   assert.ok((await render('::bookmark{url=javascript:alert(1)}')).startsWith('<p>::bookmark'));
-  assert.equal(warnings.length, 1);
+  assert.ok((await render('::bookmark{url=//evil.example/phish}')).startsWith('<p>::bookmark'), 'protocol-relative URLs cannot masquerade as local bookmarks');
+  assert.equal(warnings.length, 2);
+  assert.equal(notePrefix('D:\\repo\\src\\content\\projects\\demo\\index.md'), notePrefix('/home/runner/repo/src/content/projects/demo/index.md'));
 });
 
 test('{#id}, {.class} and {tilt=} work on every directive', async () => {

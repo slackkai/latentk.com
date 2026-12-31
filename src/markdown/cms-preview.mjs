@@ -37,9 +37,28 @@ export async function highlight(root) {
 
 /** ::embed{snippet=…} reads a file at build time; the preview shows where it will appear. */
 function remarkSnippetPlaceholder() {
+  const en = config.lang === 'en';
   return tree => walk(tree, node => {
     if (node.type !== 'leafDirective' || node.name !== 'embed' || !node.attributes?.snippet) return;
-    Object.assign(node, el('div', { className: ['cms-snippet'] }, [text(`HTML 片段 ${node.attributes.snippet} · 发布后显示`)]));
+    Object.assign(node, el('div', { className: ['cms-snippet'] }, [
+      text(en ? `HTML snippet ${node.attributes.snippet} · shown after publishing` : `HTML 片段 ${node.attributes.snippet} · 发布后显示`),
+    ]));
+  });
+}
+
+/** Embedded documents must never execute on the admin origin; replace iframes before serialization. */
+function rehypePreviewSafe() {
+  const en = config.lang === 'en';
+  return tree => walk(tree, node => {
+    if (node.type !== 'element') return;
+    if (node.tagName === 'iframe') {
+      const src = String(node.properties?.src ?? '');
+      node.tagName = 'div';
+      node.properties = { className: ['cms-snippet'] };
+      node.children = [text(en ? `Embedded page ${src} · shown after publishing` : `嵌入页面 ${src} · 发布后显示`)];
+    } else if (node.tagName === 'a' && node.properties?.target === '_blank') {
+      node.properties.rel = ['noopener', 'noreferrer'];
+    }
   });
 }
 
@@ -56,35 +75,24 @@ const processor = unified()
   .use(rehypeKatex)
   .use(rehypeNotes)
   .use(rehypeRaw)
+  .use(rehypePreviewSafe)
   .use(rehypeStringify);
 
 const PURIFY = {
-  ADD_TAGS: ['iframe'],
   ADD_ATTR: ['target', 'allow', 'allowfullscreen', 'loading', 'playsinline', 'autoplay', 'muted', 'loop'],
+  FORBID_TAGS: ['iframe'],
   FORBID_ATTR: ['srcdoc'],
-  RETURN_DOM_FRAGMENT: true,
 };
 
 /** Markdown body → sanitised HTML string. */
 export function render(markdown) {
   try {
-    const fragment = DOMPurify.sanitize(String(processor.processSync(String(markdown ?? ''))), PURIFY);
-    // Embedded documents must never execute on the admin origin. A relative page needs
-    // a published URL; getAsset cannot reconstruct a folder containing HTML/JS assets.
-    for (const frame of fragment.querySelectorAll('iframe')) {
-      const placeholder = document.createElement('div');
-      placeholder.className = 'cms-snippet';
-      placeholder.textContent = `嵌入页面 ${frame.getAttribute('src') ?? ''} · 发布后显示`;
-      frame.replaceWith(placeholder);
-    }
-    for (const link of fragment.querySelectorAll('a[target="_blank"]')) link.setAttribute('rel', 'noopener noreferrer');
-    const wrapper = document.createElement('div');
-    wrapper.append(fragment);
-    return wrapper.innerHTML;
+    return DOMPurify.sanitize(String(processor.processSync(String(markdown ?? ''))), PURIFY);
   } catch (error) {
     const pre = document.createElement('pre');
     pre.className = 'cms-render-error';
-    pre.textContent = `预览渲染失败：${error?.message ?? error}`;
+    const prefix = config.lang === 'en' ? 'Preview render failed: ' : '预览渲染失败：';
+    pre.textContent = `${prefix}${error?.message ?? error}`;
     return pre.outerHTML;
   }
 }

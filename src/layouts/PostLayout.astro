@@ -63,7 +63,7 @@ const {
 const sec = SECTIONS[section];
 ---
 
-<BaseLayout title={title} description={description} image={image} type="article" publishedTime={date} modifiedTime={updated} searchIndex>
+<BaseLayout title={title} description={description} image={image} type="article" publishedTime={date} modifiedTime={updated ?? meta?.modified ?? undefined} searchIndex>
   {config.features.readingProgress && <ReadingProgress />}
   <article class="container section" data-pagefind-meta={`section:${sec.label}`}>
     <header class="post-header reveal">

@@ -10,7 +10,10 @@ export default function sections({ disabled = [] } = {}) {
   return { name:'optional-sections', hooks:{
     'astro:config:setup': ({ config }) => { base = config.base; },
     'astro:server:setup': ({ server }) => server.middlewares.use((request,response,next) => {
-      const local = new URL(request.url || '/', 'http://localhost').pathname.slice(base.replace(/\/$/,'').length);
+      const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+      const prefix = base.replace(/\/$/, '');
+      if (prefix && pathname !== prefix && !pathname.startsWith(prefix + '/')) return next();
+      const local = pathname.slice(prefix.length);
       if (!disabled.includes(local.split('/')[1])) return next();
       response.statusCode = 404; response.end('Not found');
     }),

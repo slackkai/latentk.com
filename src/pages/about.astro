@@ -15,6 +15,13 @@ const highlights = about?.data.highlights.length
   : ENABLED_SECTIONS.map((s) => ({ title: s.label, desc: s.desc }));
 const workbench = about?.data.workbench;
 const hasWorkbench = workbench && (workbench.tools.length + workbench.hardware.length + workbench.questions.length) > 0;
+const colon = config.lang === 'en' ? ': ' : '：';
+const guestbookReady = config.features.guestbook && Boolean(config.guestbook.web3formsKey);
+const contactParts = [
+  SITE.github && { label: 'GitHub', href: withBase(SITE.github), external: true },
+  SITE.email && { label: SITE.email, href: `mailto:${SITE.email}`, external: false },
+  guestbookReady && { label: t.about.guestbookLink, href: withBase('/guestbook/'), external: false },
+].filter(Boolean) as { label: string; href: string; external: boolean }[];
 ---
 
 <BaseLayout title={t.about.pageTitle} description={t.about.pageDesc(SITE.title)}>
@@ -27,14 +34,17 @@ const hasWorkbench = workbench && (workbench.tools.length + workbench.hardware.l
         {Intro ? <Intro /> : <p>{t.about.defaultIntro(SITE.author)}</p>}
         <h2>{t.about.whatsHere}</h2>
         <ul>
-          {highlights.map((h) => <li><strong>{h.title}</strong>{h.desc && `：${h.desc}`}</li>)}
+          {highlights.map((h) => <li><strong>{h.title}</strong>{h.desc && `${colon}${h.desc}`}</li>)}
         </ul>
-        {(SITE.github || SITE.email || config.features.guestbook) && <>
+        {contactParts.length > 0 && <>
         <h2>{t.about.contact}</h2>
         <p>
-          {SITE.github && <a href={withBase(SITE.github)} target="_blank" rel="noopener">GitHub</a>}
-          {SITE.email && <span> · <a href={withBase(`mailto:${SITE.email}`)}>{SITE.email}</a></span>}
-          {config.features.guestbook && <span> · <a href={withBase('/guestbook/')}>{t.about.guestbookLink}</a></span>}
+          {contactParts.map((item, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined}>{item.label}</a>
+            </>
+          ))}
         </p></>}
       </div>
 
@@ -54,12 +64,6 @@ const hasWorkbench = workbench && (workbench.tools.length + workbench.hardware.l
   .bench-title {
     font-size: 1.8rem;
     margin: 3rem 0 1.25rem;
-  }
-  .muted-zh {
-    font-size: 1rem;
-    font-weight: 400;
-    color: var(--pencil-45);
-    margin-left: 0.25rem;
   }
   .about-grid {
     display: grid;
