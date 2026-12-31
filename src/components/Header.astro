@@ -36,7 +36,7 @@ const mark = SITE.author.trim().charAt(0).toUpperCase() || '✎';
       {config.features.search && <Search />}
       {config.features.paletteSwitcher && <PaletteToggle />}
       <ThemeToggle />
-      <button class="menu-btn" id="menu-btn" aria-label={t.common.openMenu} aria-expanded="false" aria-controls="mobile-nav">
+      <button class="menu-btn" id="menu-btn" type="button" aria-label={t.common.openMenu} aria-expanded="false" aria-controls="mobile-nav">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
@@ -196,11 +196,12 @@ const mark = SITE.author.trim().charAt(0).toUpperCase() || '✎';
 <script>
   let disposeHeader: (() => void) | undefined;
   function bindMenu() {
-    disposeHeader?.();
     const header = document.querySelector<HTMLElement>('.site-header');
     const btn = document.getElementById('menu-btn');
     const nav = document.getElementById('mobile-nav');
-    if (!header || !btn || !nav) return;
+    if (!header || !btn || !nav || header.dataset.bound) return;
+    disposeHeader?.();
+    header.dataset.bound = '1';
     const controller = new AbortController();
     const { signal } = controller;
     let frame = 0;
@@ -243,9 +244,6 @@ const mark = SITE.author.trim().charAt(0).toUpperCase() || '✎';
       btn.setAttribute('aria-expanded', String(open));
       show();
     }, { signal });
-    header.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !nav.hidden) { closeMenu(); btn.focus(); }
-    }, { signal });
     nav.addEventListener('click', (event) => {
       if ((event.target as Element).closest('a')) closeMenu();
     }, { signal });
@@ -263,7 +261,7 @@ const mark = SITE.author.trim().charAt(0).toUpperCase() || '✎';
     window.addEventListener('scroll', () => {
       if (!frame) frame = requestAnimationFrame(update);
     }, { passive: true, signal });
-    disposeHeader = () => { controller.abort(); cancelAnimationFrame(frame); };
+    disposeHeader = () => { controller.abort(); cancelAnimationFrame(frame); delete header.dataset.bound; };
   }
   bindMenu();
   document.addEventListener('astro:before-swap', () => disposeHeader?.());

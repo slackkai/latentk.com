@@ -31,7 +31,7 @@ const max = Math.max(1, ...tags.values());
         ))
       }
     </ul>
-    {tags.size === 0 && <p class="muted">还没有标签。</p>}
+    {tags.size === 0 && <p class="muted">{t.tags.none}</p>}
   </section>
 </BaseLayout>
 

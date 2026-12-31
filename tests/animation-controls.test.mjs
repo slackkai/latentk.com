@@ -49,6 +49,17 @@ function createHeroDom({ idle = true, reducedMotion = false, initialPaused = nul
     removeEventListener() {},
   });
 
+  window.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+
+  Object.defineProperty(window.document, 'hidden', {
+    configurable: true,
+    value: false,
+  });
+
   let nextId = 1;
   const scheduled = new Map();
   const cancelled = [];

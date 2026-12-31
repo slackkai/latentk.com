@@ -23,7 +23,7 @@ const ready = WEB3FORMS_KEY.length > 0;
             <circle cx="30" cy="24" r="4" />
           </svg>
         </div>
-        <p class="letter-to">To: <strong>{SITE.author}</strong></p>
+        <p class="letter-to">{t.guestbook.to} <strong>{SITE.author}</strong></p>
 
         <label class="field">
           <span>{t.guestbook.name}</span>
@@ -38,7 +38,7 @@ const ready = WEB3FORMS_KEY.length > 0;
           <textarea name="message" required minlength="2" maxlength="3000" rows="8" placeholder="……"></textarea>
         </label>
         <!-- 蜜罐：机器人会填，人看不见 -->
-        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" aria-hidden="true" autocomplete="off" />
 
         <div class="letter-foot">
           <p class="meta" id="letter-status" aria-live="polite" hidden></p>
@@ -48,7 +48,7 @@ const ready = WEB3FORMS_KEY.length > 0;
         <div class="sent" id="letter-sent" hidden aria-hidden="true">
           <span class="sent-stamp">{t.guestbook.sentStamp}</span>
         </div>
-      </form>) : <a class="hand-btn" href={withBase(SITE.email ? `mailto:${SITE.email}` : '/about/')}>{t.about.contact} →</a>}
+      </form>) : <a class="hand-btn" href={withBase(SITE.email ? `mailto:${SITE.email}` : SITE.github || '/about/')} target={!SITE.email && SITE.github ? '_blank' : undefined} rel={!SITE.email && SITE.github ? 'noopener' : undefined}>{t.about.contact} →</a>}
     </div>
   </section>
 </BaseLayout>

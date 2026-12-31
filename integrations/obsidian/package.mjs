@@ -11,9 +11,6 @@ const tempPath = `${archivePath}.tmp-${process.pid}`;
 const entries = [
   'LatentK Notebook', 'snippets', 'examples', 'showcase', 'src/showcase.css',
   'showcase.html', 'README.md', 'ADAPTATION.md', 'VALIDATION.md',
-  'previews/fixes-reading.png', 'previews/fixes-footnote.png', 'previews/fixes-editing.png',
-  'previews/edit-corner-fixed.png', 'previews/edit-measurements.json',
-  'previews/notice-contrast.json', 'previews/ui-contrast.json', 'previews/filename-warning-fixed.png',
 ];
 
 const crcTable = new Uint32Array(256).map((_, n) => {

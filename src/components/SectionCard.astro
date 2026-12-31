@@ -15,7 +15,7 @@ interface Props {
   rotate?: string;
   index?: number;
 }
-const { href, emoji, label, subtitle, desc, count, unit = '篇', rotate = '0deg', index = 0 } = Astro.props;
+const { href, emoji, label, subtitle, desc, count, unit = t.common.units.post, rotate = '0deg', index = 0 } = Astro.props;
 ---
 
 <a href={withBase(href)} class="hand-card is-link sec-card reveal taped single" style={`--r:${rotate}; --i:${index}`}>

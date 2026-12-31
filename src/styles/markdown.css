@@ -195,10 +195,10 @@ html[data-theme='dark'] .stamp {
   border-width: 2px;
   box-shadow: none;
 }
-/* 宽屏：浮到右侧页边；行内批注带红色虚线引线 */
+/* 宽屏：正文批注浮到右侧页边（卡片/日常摘要等受限容器保持行内展开）；行内批注带红色虚线引线 */
 @media (min-width: 1200px) {
-  .note,
-  .note-block {
+  .prose .note,
+  .prose .note-block {
     display: block;
     float: right;
     clear: right;
@@ -214,10 +214,10 @@ html[data-theme='dark'] .stamp {
     transform: rotate(var(--tilt, 1deg));
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
-  .note-block {
+  .prose .note-block {
     --tilt: -1deg;
   }
-  .note::before {
+  .prose .note::before {
     content: '';
     position: absolute;
     left: -2rem;
@@ -225,8 +225,8 @@ html[data-theme='dark'] .stamp {
     width: 1.8rem;
     border-top: 2px dashed var(--marker);
   }
-  .note:hover,
-  .note-block:hover {
+  .prose .note:hover,
+  .prose .note-block:hover {
     transform: rotate(0deg) translate(-2px, -2px);
     box-shadow: var(--shadow-hand);
   }
@@ -824,12 +824,12 @@ html[data-theme='dark'] .stamp {
   color: var(--pencil);
 }
 .prose :where(.sticky, .fold-body, .photo, .note, .note-block, .layout-cols > *, blockquote) .note::before { content: none; }
-.prose .note-ref { position: relative; min-width: 1.5em; text-align: center; }
-.prose :where(.note-toggle, .pen-toggle) { width: 1px; height: 1px; }
-.prose .note-ref::after { content: none; }
-.prose .note-ref:empty::after { content: counter(note); }
-.prose .note[data-note-active] { outline: 2px solid var(--marker); outline-offset: 3px; animation: note-nudge 460ms ease-out; }
-.prose .note-ref[data-note-active] { background: var(--postit); }
+:where(.prose, .daily-content) .note-ref { position: relative; min-width: 1.5em; text-align: center; }
+:where(.prose, .daily-content) :where(.note-toggle, .pen-toggle) { width: 1px; height: 1px; }
+:where(.prose, .daily-content) .note-ref::after { content: none; }
+:where(.prose, .daily-content) .note-ref:empty::after { content: counter(note); }
+:where(.prose, .daily-content) .note[data-note-active] { outline: 2px solid var(--marker); outline-offset: 3px; animation: note-nudge 460ms ease-out; }
+:where(.prose, .daily-content) .note-ref[data-note-active] { background: var(--postit); }
 @keyframes note-nudge {
   0%, 100% { rotate: 0deg; }
   20% { rotate: -1.6deg; }
@@ -837,10 +837,10 @@ html[data-theme='dark'] .stamp {
   70% { rotate: -0.7deg; }
 }
 @media (pointer: coarse) {
-  .prose .note-ref::before { content:''; position:absolute; width:2.75rem; height:2.75rem; top:50%; left:50%; transform:translate(-50%,-50%); }
+  :where(.prose, .daily-content) .note-ref::before { content:''; position:absolute; width:2.75rem; height:2.75rem; top:50%; left:50%; transform:translate(-50%,-50%); }
 }
-.prose .note-toggle:focus-visible + .note-ref { outline: 2px solid var(--marker); outline-offset: 3px; }
-.prose .note-toggle:checked + .note-ref { background: var(--postit); }
+:where(.prose, .daily-content) .note-toggle:focus-visible + .note-ref { outline: 2px solid var(--marker); outline-offset: 3px; }
+:where(.prose, .daily-content) .note-toggle:checked + .note-ref { background: var(--postit); }
 .prose :where(a, button, summary):focus-visible { outline: 2px solid var(--marker); outline-offset: 4px; border-radius: 3px; }
 .prose .photos-text { grid-column: 1 / -1; margin: 0; text-align: left; }
 .prose .photos-text > :first-child { margin-top: 0; }

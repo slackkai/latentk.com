@@ -7,7 +7,12 @@ const registerEditor = value => CMS.registerEditorComponent(globalThis.NotebookM
 
 const inlineText = String.raw`(?<text>(?:[^\[\]]|\[[^\[\]]*\])*)`;
 const oneLine = text => String(text ?? '').replace(/\s*\n\s*/g, ' ').trim();
-const escapeHtml = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const safePreviewUrl = value => {
+  const url = String(value ?? '').trim();
+  return /^(?:https?:\/\/|\/(?!\/)|\.\.?\/)/i.test(url) ? escapeHtml(url) : '#';
+};
+const pickAllowed = (value, allowed, fallback = '') => (allowed.includes(value) ? value : fallback);
 const bracket = title => (oneLine(title) ? `[${oneLine(title)}]` : '');
 // {key=value flag} in remark-directive syntax; values with spaces, quotes or = are quoted.
 const attrs = pairs => {
@@ -20,7 +25,11 @@ const attrs = pairs => {
 };
 const parseAttrs = source => {
   const out = {};
-  for (const m of String(source ?? '').matchAll(/([\w-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s}]+)))?/g)) out[m[1]] = m[2] ?? m[3] ?? m[4] ?? true;
+  const unquote = s => s.replace(/&quot;/g, '"');
+  for (const m of String(source ?? '').matchAll(/([\w-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s}]+)))?/g)) {
+    const raw = m[2] ?? m[3] ?? m[4];
+    out[m[1]] = raw !== undefined ? unquote(raw) : true;
+  }
   return out;
 };
 const choice = (name, label, options, extra = {}) => ({ name, label, widget: 'select', options, ...extra });
@@ -42,7 +51,7 @@ registerEditor({
   fields: [{ name: 'text', label: '批注内容', widget: 'text', hint: '支持 **加粗**、[链接](url) 和 $行内公式$。' }],
   pattern: new RegExp(String.raw`:note\[${inlineText}\]`),
   toBlock: ({ text = '' }) => `:note[${oneLine(text)}]`,
-  toPreview: ({ text = '' }) => `<label class="note-wrap"><span class="note-ref"></span><span class="note">${text}</span></label>`,
+  toPreview: ({ text = '' }) => `<label class="note-wrap"><span class="note-ref"></span><span class="note">${escapeHtml(text)}</span></label>`,
 });
 
 registerEditor({
@@ -58,7 +67,10 @@ registerEditor({
   ],
   pattern: new RegExp(String.raw`:mark\[${inlineText}\](?:\{(?<color>green|pink|yellow)\})?`),
   toBlock: ({ text = '', color }) => `:mark[${oneLine(text)}]${color ? `{${color}}` : ''}`,
-  toPreview: ({ text = '', color }) => `<span class="mark${color ? ` mark-${color}` : ''}">${text}</span>`,
+  toPreview: ({ text = '', color }) => {
+    const safeColor = pickAllowed(color, ['green', 'pink', 'yellow']);
+    return `<span class="mark${safeColor ? ` mark-${safeColor}` : ''}">${escapeHtml(text)}</span>`;
+  },
 });
 
 registerEditor({
@@ -77,9 +89,12 @@ registerEditor({
   ],
   pattern: new RegExp(String.raw`:pen\[${inlineText}\](?:\{(?<kind>circle|wavy|box|strike|hide)\})?`),
   toBlock: ({ text = '', kind = 'circle' }) => `:pen[${oneLine(text)}]${kind === 'circle' ? '' : `{${kind}}`}`,
-  toPreview: ({ text = '', kind = 'circle' }) => (kind === 'hide'
-    ? `<span class="pen pen-hide"><span class="pen-hidden">${text}</span></span>`
-    : `<span class="pen pen-${kind}">${text}</span>`),
+  toPreview: ({ text = '', kind = 'circle' }) => {
+    const safeKind = pickAllowed(kind, ['circle', 'wavy', 'box', 'strike', 'hide'], 'circle');
+    return safeKind === 'hide'
+      ? `<span class="pen pen-hide"><span class="pen-hidden">${escapeHtml(text)}</span></span>`
+      : `<span class="pen pen-${safeKind}">${escapeHtml(text)}</span>`;
+  },
 });
 
 registerEditor({
@@ -95,7 +110,10 @@ registerEditor({
   ],
   pattern: new RegExp(String.raw`:stamp\[${inlineText}\](?:\{(?<color>red|blue|green)\})?`),
   toBlock: ({ text = '', color = 'red' }) => `:stamp[${oneLine(text)}]${color === 'red' ? '' : `{${color}}`}`,
-  toPreview: ({ text = '', color = 'red' }) => `<span class="stamp stamp-${color}">${text}</span>`,
+  toPreview: ({ text = '', color = 'red' }) => {
+    const safeColor = pickAllowed(color, ['red', 'blue', 'green'], 'red');
+    return `<span class="stamp stamp-${safeColor}">${escapeHtml(text)}</span>`;
+  },
 });
 
 /* ---------- blocks: Insert menu ---------- */
@@ -260,7 +278,7 @@ registerEditor({
   summary: '{{title}}',
   fields: [
     { name: 'title', label: '标题' },
-    { name: 'url', label: '链接', pattern: ['^(https?://|/|\\./).+', '请输入完整的 http(s) 链接或站内��径'] },
+    { name: 'url', label: '链接', pattern: ['^(https?://|/(?!/)\\S*|\\./.+)', '请输入完整的 http(s) 链接或站内路径'] },
     { name: 'desc', label: '一句话说明', required: false },
     { name: 'image', label: '缩略图', widget: 'image', required: false },
   ],
@@ -271,7 +289,7 @@ registerEditor({
   },
   toBlock: ({ title, url, desc, image }) => `::bookmark${bracket(title)}${attrs([['url', url], ['desc', desc], ['image', image]])}`,
   toPreview: ({ title, url, desc, image }) =>
-    `<a class="bookmark hand-card" href="${escapeHtml(url)}">${image ? `<img class="bookmark-image" src="${escapeHtml(image)}" alt="">` : ''}<span class="bookmark-title">${escapeHtml(title || url)}</span>${desc ? `<span class="bookmark-desc">${escapeHtml(desc)}</span>` : ''}<span class="bookmark-host">${escapeHtml(url)}</span></a>`,
+    `<a class="bookmark hand-card" href="${safePreviewUrl(url)}">${image ? `<img class="bookmark-image" src="${safePreviewUrl(image)}" alt="">` : ''}<span class="bookmark-title">${escapeHtml(title || url)}</span>${desc ? `<span class="bookmark-desc">${escapeHtml(desc)}</span>` : ''}<span class="bookmark-host">${escapeHtml(url)}</span></a>`,
 });
 
 registerEditor({

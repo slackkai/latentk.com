@@ -41,9 +41,10 @@ const typeLabel = `${t.library.typeEmoji[type] ?? t.library.typeEmoji.other} ${t
     {author && <p class="meta lib-author">{author}</p>}
     {
       rating && (
-        <p class="lib-rating" aria-label={t.library.rating(rating)}>
-          {'★'.repeat(rating)}
-          <span class="dim">{'★'.repeat(5 - rating)}</span>
+        <p class="lib-rating" role="img" aria-label={t.library.rating(rating)}>
+          <span aria-hidden="true">
+            {'★'.repeat(rating)}<span class="dim">{'★'.repeat(5 - rating)}</span>
+          </span>
         </p>
       )
     }

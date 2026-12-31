@@ -23,11 +23,11 @@ const statuses = [...new Set(projects.map((p) => p.data.status))];
     {
       statuses.length > 1 && (
         <div class="filters reveal" style="--i:3" role="group" aria-label={t.common.filterByStatus}>
-          <button class="hand-btn small is-on" data-status="all">
+          <button class="hand-btn small is-on" type="button" data-status="all" aria-pressed="true" aria-controls="proj-grid">
             {t.common.all}
           </button>
           {statuses.map((s) => (
-            <button class="hand-btn small" data-status={s}>
+            <button class="hand-btn small" type="button" data-status={s} aria-pressed="false" aria-controls="proj-grid">
               {STATUS_LABEL[s] ?? s}
             </button>
           ))}
@@ -84,7 +84,10 @@ const statuses = [...new Set(projects.map((p) => p.data.status))];
     const items = grid.querySelectorAll<HTMLElement>(':scope > [data-status]');
     btns.forEach((b) =>
       b.addEventListener('click', () => {
-        btns.forEach((x) => x.classList.toggle('is-on', x === b));
+        btns.forEach((x) => {
+          x.classList.toggle('is-on', x === b);
+          x.setAttribute('aria-pressed', String(x === b));
+        });
         const s = b.dataset.status;
         items.forEach((it) => (it.style.display = s === 'all' || it.dataset.status === s ? '' : 'none'));
       }),
