@@ -19,6 +19,32 @@ test('Markdown image and internal link rewriting handles nested nodes', () => {
   assert.deepEqual(tree.children[0].children.map(n => n.properties), [{ href: '/blog/insight/test/' }, { src: '/blog/uploads/a.png' }, { href: 'https://astro.build/' }]);
 });
 
+test('Markdown raw HTML rewriting prefixes site-rooted href, src, and poster without double prefixes', () => {
+  const tree = {
+    children: [
+      {
+        type: 'raw',
+        value: '<a href="/insight/shell-scripts/attachments/basic.sh" download="basic.sh">basic.sh</a>',
+      },
+      {
+        type: 'raw',
+        value: '<picture><img src="/academic/post/attachments/a.svg" data-src="/unchanged.svg"><video poster=\'/uploads/p.png\' src="https://example.org/v.mp4"></video></picture>',
+      },
+      {
+        type: 'raw',
+        value: '<a href="/blog/already-prefixed/">ok</a> <a href="./relative.txt">rel</a>',
+      },
+    ],
+  };
+  rehypeBase({ base: '/blog' })(tree);
+  assert.equal(tree.children[0].value, '<a href="/blog/insight/shell-scripts/attachments/basic.sh" download="basic.sh">basic.sh</a>');
+  assert.equal(
+    tree.children[1].value,
+    '<picture><img src="/blog/academic/post/attachments/a.svg" data-src="/unchanged.svg"><video poster=\'/blog/uploads/p.png\' src="https://example.org/v.mp4"></video></picture>',
+  );
+  assert.equal(tree.children[2].value, '<a href="/blog/already-prefixed/">ok</a> <a href="./relative.txt">rel</a>');
+});
+
 test('CMS targets the generated repository and defaults new content to drafts', () => {
   const cms = makeCmsConfig({ repo: 'owner/notes', siteUrl: 'https://owner.github.io', base: '/notes' });
   assert.equal(cms.backend.repo, 'owner/notes');
