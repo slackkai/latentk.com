@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, unlinkSync, rmSync } from 'node:fs';
+import { writeFileSync, unlinkSync, rmSync } from 'node:fs';
 import { readFile, writeFile, unlink, access, mkdir, rm, cp } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ const aboutFile = 'src/content/about/about.md';
 const cmsConfigFile = 'public/admin/config.yml';
 const created = [];
 const originalAbout = await readFile(aboutFile, 'utf8').catch(() => undefined);
-const originalCmsConfig = readFileSync(cmsConfigFile, 'utf8');
+const originalCmsConfig = await readFile(cmsConfigFile, 'utf8').catch(() => undefined);
 const original = await readFile('src/data/theme.json', 'utf8');
 const originalInteractions = await readFile('src/data/interactions.json', 'utf8');
 
@@ -27,7 +27,10 @@ function restoreWorkingTreeSync() {
     if (originalAbout === undefined) unlinkSync(aboutFile);
     else writeFileSync(aboutFile, originalAbout);
   } catch {}
-  try { writeFileSync(cmsConfigFile, originalCmsConfig); } catch {}
+  try {
+    if (originalCmsConfig === undefined) unlinkSync(cmsConfigFile);
+    else writeFileSync(cmsConfigFile, originalCmsConfig);
+  } catch {}
   for (const path of created) { try { unlinkSync(path); } catch {} }
   try { rmSync(projectDir, { recursive: true, force: true }); } catch {}
   try { rmSync(showcaseDir, { recursive: true, force: true }); } catch {}
@@ -182,7 +185,7 @@ try {
   await writeFile('src/data/theme.json', original).catch(() => {});
   await writeFile('src/data/interactions.json', originalInteractions).catch(() => {});
   if (originalAbout === undefined) await unlink(aboutFile).catch(() => {}); else await writeFile(aboutFile, originalAbout).catch(() => {});
-  await writeFile(cmsConfigFile, originalCmsConfig).catch(() => {});
+  if (originalCmsConfig === undefined) await unlink(cmsConfigFile).catch(() => {}); else await writeFile(cmsConfigFile, originalCmsConfig).catch(() => {});
   for (const path of created) await unlink(path).catch(() => {});
   await rm(projectDir, { recursive: true, force: true }).catch(() => {});
   await rm(showcaseDir, { recursive: true, force: true }).catch(() => {});
