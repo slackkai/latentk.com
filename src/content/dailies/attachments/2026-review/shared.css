@@ -1,0 +1,228 @@
+/* 2026 年度总结交互页共用样式：
+   颜色全部继承自父页面同步进来的 CSS 变量（兼容浅色/深色与四套配色），
+   以下值仅作为独立打开时的回退。 */
+:root {
+  --paper: #f6f7f4;
+  --paper-2: #ffffff;
+  --erased: #e0e3e0;
+  --pencil: #1f2433;
+  --pencil-60: rgba(31, 36, 51, 0.6);
+  --pencil-45: rgba(31, 36, 51, 0.45);
+  --pencil-25: rgba(31, 36, 51, 0.25);
+  --pencil-12: rgba(31, 36, 51, 0.12);
+  --marker: #c4562f;
+  --pen: #3b4f9e;
+  --postit: #e6ebfa;
+  --postit-2: #dcefe4;
+  --postit-3: #f8e5dc;
+  --tape: rgba(255, 236, 150, 0.7);
+  --font-body: 'LXGW WenKai Screen', 'KaiTi', 'STKaiti', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'LXGW WenKai Screen', monospace;
+  --radius-wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --radius-wobble-sm: 180px 15px 180px 15px / 15px 180px 15px 180px;
+  --radius-pill: 999px 18px 999px 18px / 18px 999px 18px 999px;
+  --shadow-soft: 3px 3px 0 0 rgba(31, 36, 51, 0.1);
+  --shadow-hand-sm: 2px 2px 0 0 var(--pencil);
+  --ok: #2f7d4f;
+  --warn: #b86814;
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --ok: #7fbf9a;
+  --warn: #e0b35a;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--pencil);
+  font-size: 15.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+.mono {
+  font-family: var(--font-mono);
+}
+
+.nb-stage {
+  position: relative;
+  padding: 0.9rem 1rem 1.05rem;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--erased) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.nb-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.nb-tag {
+  display: inline-block;
+  padding: 0.05rem 0.65rem;
+  border: 2px solid var(--pencil);
+  border-radius: var(--radius-wobble-sm);
+  background: var(--postit);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transform: rotate(-1.6deg);
+}
+
+.nb-title {
+  flex: 1;
+  min-width: 11rem;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.nb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.75rem;
+  min-height: 2rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  background: var(--paper-2);
+  border: 2px solid var(--pencil);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hand-sm);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.nb-btn:hover {
+  background: var(--marker);
+  color: #fff;
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 var(--pencil);
+}
+
+.nb-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.nb-btn[aria-pressed='true'],
+.nb-btn.is-active {
+  background: var(--postit);
+  color: var(--pencil);
+  border-color: var(--pencil);
+}
+
+.nb-btn.is-primary {
+  background: var(--postit-2);
+}
+
+.nb-btn.is-primary:hover {
+  background: var(--ok);
+  color: #fff;
+}
+
+.nb-btn.is-quiet {
+  border-width: 1.5px;
+  box-shadow: none;
+}
+
+.nb-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+  transform: none;
+}
+
+:focus-visible {
+  outline: 2px dashed var(--marker);
+  outline-offset: 2px;
+}
+
+.nb-panel {
+  position: relative;
+  min-width: 0;
+  padding: 0.75rem 0.85rem 0.85rem;
+  background: var(--paper-2);
+  border: 2px solid var(--pencil);
+  border-radius: 12px 18px 14px 16px / 16px 14px 18px 12px;
+  box-shadow: var(--shadow-soft);
+}
+
+.nb-stamp {
+  display: inline-block;
+  padding: 0.02rem 0.48rem;
+  border: 2px solid var(--marker);
+  border-radius: 4px 6px 5px 7px / 6px 4px 7px 5px;
+  color: var(--marker);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transform: rotate(-3deg);
+  white-space: nowrap;
+}
+
+.nb-stamp.is-ok {
+  border-color: var(--ok);
+  color: var(--ok);
+  transform: rotate(-2deg);
+}
+
+.nb-stamp.is-pen {
+  border-color: var(--pen);
+  color: var(--pen);
+  transform: rotate(2deg);
+}
+
+input[type='range'] {
+  accent-color: var(--marker);
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .nb-stage {
+    padding: 0.7rem 0.65rem 0.85rem;
+  }
+  .nb-panel {
+    padding: 0.65rem 0.7rem 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

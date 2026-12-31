@@ -10,7 +10,7 @@
     "preview:site": "npm run build && npm run verify && astro preview",
     "dev:full": "npm run search:dev && npm run dev",
     "check": "astro check",
-    "search:dev": "npm run build && node -e \"require('fs').cpSync('dist/pagefind','public/pagefind',{recursive:true})\"",
+    "search:dev": "npm run build && node scripts/build-search.mjs --sync-only",
     "astro": "astro",
     "predev": "node scripts/prepare-cms.mjs",
     "prebuild": "node scripts/prepare-cms.mjs",

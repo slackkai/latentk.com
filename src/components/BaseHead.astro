@@ -68,5 +68,8 @@ const FONTS = [latinChunk];
     };
     apply(document.documentElement);
     document.addEventListener('astro:before-swap', (e) => apply(e.newDocument.documentElement));
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (!read('theme')) document.documentElement.setAttribute('data-theme', getTheme());
+    });
   })();
 </script>

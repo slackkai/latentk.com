@@ -13,7 +13,7 @@ const size = config.library.pageSize;
 const pages = Math.max(1,Math.ceil(items.length / size));
 const visibleItems = items.slice((page-1)*size,page*size);
 const pageHref = (n:number) => withBase(n===1?'/library/':'/library/page/'+n+'/');
-const labels = JSON.stringify({types:t.library.types,typeEmoji:t.library.typeEmoji,status:t.library.status});
+const labels = JSON.stringify({types:t.library.types,typeEmoji:t.library.typeEmoji,status:t.library.status,rating:t.library.rating(999).replace('999','{n}')});
 
 const TYPE_LABEL = t.library.types;
 const STATUS_ORDER: Record<string, number> = { reading: 0, todo: 1, done: 2 };
@@ -176,6 +176,7 @@ const types = [...new Set(items.map((i) => i.data.type))];
 <script>
 import { mountLibrary } from '../scripts/library.mjs';
 let dispose: (()=>void)|undefined;
-function init(){dispose?.();const root=document.querySelector<HTMLElement>('[data-library-root]');dispose=root?mountLibrary(root,window):undefined;}
-init();document.addEventListener('astro:page-load',init);document.addEventListener('astro:before-swap',()=>dispose?.());
+function teardown(){dispose?.();dispose=undefined;const root=document.querySelector<HTMLElement>('[data-library-root]');if(root)delete root.dataset.bound;}
+function init(){const root=document.querySelector<HTMLElement>('[data-library-root]');if(!root||root.dataset.bound)return;teardown();root.dataset.bound='1';dispose=mountLibrary(root,window);}
+init();document.addEventListener('astro:page-load',init);document.addEventListener('astro:before-swap',teardown);
 </script>

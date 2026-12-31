@@ -76,14 +76,22 @@ export function makeCmsConfig({ repo, siteUrl, base = '/', theme }) {
         { name: 'theme', label: '主题与板块', file: 'src/data/theme.json', format: 'json', fields: [
           select('lang','界面语言',Object.keys(locales),{default:'zh'}),
           select('defaultPalette','默认配色',['blue','classic','green','mono'],{default:'blue'}),
-          field('sections','板块','object',{fields:sectionKeys.map(key=>field(key,key,'object',{fields:[
-            field('enabled','启用','boolean'),
-            optional('label','名称'),
-            optional('subtitle','副标题'),
-            optional('desc','简介','text'),
-            optional('emoji','图标'),
-            optional('rotate','倾斜角','string',{hint:'角度格式，如 -1deg、0.7deg',placeholder:'-1deg',pattern:['^-?\\d+(\\.\\d+)?deg$','请填写带 deg 的角度，例如 -1deg 或 0.7deg']}),
-          ]}))}),
+          field('sections', '板块', 'object', {
+            fields: sectionKeys.map(sec => field(sec, sec, 'object', {
+              fields: [
+                field('enabled', '启用', 'boolean'),
+                optional('label', '名称'),
+                optional('subtitle', '副标题'),
+                optional('desc', '简介', 'text'),
+                optional('emoji', '图标'),
+                optional('rotate', '倾斜角', 'string', {
+                  hint: '角度格式，如 -1deg、0.7deg',
+                  placeholder: '-1deg',
+                  pattern: ['^-?\\d+(\\.\\d+)?deg$', '请填写带 deg 的角度，例如 -1deg 或 0.7deg'],
+                }),
+              ],
+            })),
+          }),
           optional('navLabels','入口名称','object',{fields:['home','tags','about','archive','guestbook'].map(key=>optional(key,key))}),
           field('navigation','导航顺序','list',{field:select('item','入口',['home',...sectionKeys,'tags','about','archive','guestbook'])}),
           optional('customLinks','自定义导航链接','list',{default:[],fields:[
@@ -110,7 +118,7 @@ export function makeCmsConfig({ repo, siteUrl, base = '/', theme }) {
           field('title', '站点名称'), field('tagline', '副标题'), field('description', '站点简介', 'text'),
           field('author', '作者'), field('url', '域名', 'string', { pattern: ['^https?://.+', '请输入完整 URL'] }),
           optional('github', 'GitHub 链接'), optional('email', '联系邮箱'),
-          list('signoffs', '页脚随机结束语'),
+          list('signoffs', '页脚结束语'),
         ] },
         { name: 'now', label: '最近在做', file: 'src/content/now/now.md', fields: [date('updated', '更新日期'), list('doing', '在做'), list('reading', '在读'), list('listening', '在听')] },
         { name: 'about', label: '关于页', icon: 'person', file: 'src/content/about/about.md', fields: [

@@ -44,11 +44,11 @@ const kinds = [...new Set(posts.map((p) => p.data.kind))];
       {
         kinds.length > 1 && (
           <div class="filters" role="group" aria-label={t.common.filterByType}>
-            <button class="hand-btn small is-on" data-kind="all">
+            <button class="hand-btn small is-on" type="button" data-kind="all" aria-pressed="true" aria-controls="academic-grid">
               {t.common.all}
             </button>
             {kinds.map((k) => (
-              <button class="hand-btn small" data-kind={k}>
+              <button class="hand-btn small" type="button" data-kind={k} aria-pressed="false" aria-controls="academic-grid">
                 {KIND_LABEL[k] ?? k}
               </button>
             ))}
@@ -115,12 +115,6 @@ const kinds = [...new Set(posts.map((p) => p.data.kind))];
   .notes-head h2 {
     font-size: 1.8rem;
   }
-  .muted-zh {
-    font-size: 1rem;
-    font-weight: 400;
-    color: var(--pencil-45);
-    margin-left: 0.25rem;
-  }
   .filters {
     display: flex;
     flex-wrap: wrap;
@@ -150,7 +144,10 @@ const kinds = [...new Set(posts.map((p) => p.data.kind))];
     const items = grid.querySelectorAll<HTMLElement>(':scope > [data-kind]');
     btns.forEach((b) =>
       b.addEventListener('click', () => {
-        btns.forEach((x) => x.classList.toggle('is-on', x === b));
+        btns.forEach((x) => {
+          x.classList.toggle('is-on', x === b);
+          x.setAttribute('aria-pressed', String(x === b));
+        });
         const k = b.dataset.kind;
         items.forEach((it) => (it.style.display = k === 'all' || it.dataset.kind === k ? '' : 'none'));
       }),

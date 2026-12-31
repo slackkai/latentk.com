@@ -22,6 +22,9 @@ test('embedded article observers are replaced on reload and released across clie
     assert.equal(active.size, 1);
     frame.dispatchEvent(new window.Event('load'));
     assert.equal(active.size, 1, 'an iframe reload must replace its observer');
+    const currentObserver = [...active][0];
+    window.document.dispatchEvent(new window.Event('astro:page-load'));
+    assert.equal([...active][0], currentObserver, 'duplicate page-load on the same document must not reset active state');
     window.document.dispatchEvent(new window.Event('astro:before-swap'));
     assert.equal(active.size, 0, 'navigation must release the old document');
     assert.equal(frame.dataset.bound, undefined);

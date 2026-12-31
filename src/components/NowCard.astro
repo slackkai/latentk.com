@@ -22,6 +22,7 @@ const listening = now?.data.listening ?? [];
 const manualReading = now?.data.reading ?? [];
 const updated = now?.data.updated;
 const sep = config.lang === 'en' ? ', ' : '；';
+const listSep = config.lang === 'en' ? ', ' : '、';
 ---
 
 {
@@ -52,10 +53,10 @@ const sep = config.lang === 'en' ? ', ' : '；';
               {libReading.map((r, i) => (
                 <>
                   <a href={withBase(`/library/${r.id}/`)}>{r.data.title}</a>
-                  {(i < libReading.length - 1 || manualReading.length > 0) && '、'}
+                  {(i < libReading.length - 1 || manualReading.length > 0) && listSep}
                 </>
               ))}
-              {manualReading.join('、')}
+              {manualReading.join(listSep)}
             </dd>
           </>
         )}
