@@ -1,18 +1,33 @@
-import { cp, mkdir, readFile, stat, writeFile, rm } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, stat, unlink, writeFile, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const obsRoot = path.join(siteRoot, 'integrations/obsidian');
+const projectDir = path.join(siteRoot, 'src/content/projects/latentk-notebook');
+if (!(await stat(path.join(projectDir, 'index.md')).catch(() => null)) || !(await stat(path.join(obsRoot, 'manifest.json')).catch(() => null))) {
+  process.exit(0);
+}
 const manifest = JSON.parse(await readFile(path.join(obsRoot, 'manifest.json'), 'utf8'));
 const zipName = `LatentK-Notebook-${manifest.version}.zip`;
-const attachRoot = path.join(siteRoot, 'src/content/projects/latentk-notebook/attachments');
+const attachRoot = path.join(projectDir, 'attachments');
 const targetZip = path.join(attachRoot, zipName);
 const workbenchDir = path.join(attachRoot, 'workbench');
 
 async function mtimeMs(file) {
   try { return (await stat(file)).mtimeMs; } catch { return 0; }
+}
+
+async function listFiles(dir) {
+  const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+  const out = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...await listFiles(full));
+    else if (entry.isFile()) out.push(full);
+  }
+  return out;
 }
 
 const sourceFiles = [
@@ -22,10 +37,15 @@ const sourceFiles = [
   path.join(obsRoot, 'src/showcase.css'),
   path.join(obsRoot, 'src/showcase.js'),
   path.join(obsRoot, 'showcase.html'),
+  path.join(obsRoot, 'README.md'),
+  path.join(obsRoot, 'ADAPTATION.md'),
+  path.join(obsRoot, 'VALIDATION.md'),
   path.join(obsRoot, 'build.mjs'),
   path.join(obsRoot, 'build-showcase.mjs'),
+  path.join(obsRoot, 'verify.mjs'),
   path.join(obsRoot, 'package.mjs'),
   path.join(siteRoot, 'scripts/prepare-obsidian.mjs'),
+  ...await listFiles(path.join(obsRoot, 'examples')),
 ];
 const newestSource = Math.max(...await Promise.all(sourceFiles.map(mtimeMs)));
 const builtReady = Math.min(
@@ -38,11 +58,16 @@ if (builtReady >= newestSource) {
   process.exit(0);
 }
 
-for (const script of ['build.mjs', 'build-showcase.mjs', 'package.mjs']) {
+for (const script of ['build.mjs', 'build-showcase.mjs', 'verify.mjs', 'package.mjs']) {
   execFileSync(process.execPath, [path.join(obsRoot, script)], { cwd: siteRoot, stdio: 'inherit' });
 }
 
 await mkdir(attachRoot, { recursive: true });
+for (const existing of await readdir(attachRoot)) {
+  if (/^LatentK-Notebook-.*\.zip$/i.test(existing) && existing !== zipName) {
+    await unlink(path.join(attachRoot, existing)).catch(() => {});
+  }
+}
 await cp(path.join(obsRoot, zipName), targetZip);
 
 await rm(workbenchDir, { recursive: true, force: true });
@@ -71,10 +96,31 @@ await cp(path.join(obsRoot, 'showcase/katex.min.css'), path.join(workbenchDir, '
 await cp(path.join(obsRoot, 'showcase/fonts'), path.join(workbenchDir, 'fonts'), { recursive: true });
 await cp(path.join(obsRoot, 'showcase/KATEX-LICENSE.txt'), path.join(workbenchDir, 'KATEX-LICENSE.txt'));
 
-const frameHelper = await readFile(path.join(siteRoot, 'src/content/insight/linux-cli/attachments/lab/frame.js'), 'utf8');
-const borrowSnippet = frameHelper
-  .replace(/export function jumpToHeading[\s\S]*$/, '')
-  .replace('export function borrowFonts()', 'function borrowFonts()') + '\nborrowFonts();\n';
+const borrowSnippet = `function borrowFonts() {
+  let parentDoc;
+  try { parentDoc = window.parent !== window ? window.parent.document : null; } catch { return; }
+  if (!parentDoc) return;
+  const rules = [];
+  const absolute = (text, base) => text.replace(/url\\((['"]?)([^'")]+)\\1\\)/g, (match, _quote, url) =>
+    /^(data:|https?:|blob:)/.test(url) ? match : \`url("\${new URL(url, base).href}")\`);
+  const collect = (list, base) => {
+    for (const rule of list) {
+      if (rule.type === 5) rules.push(absolute(rule.cssText, base));
+      else if (rule.type === 3 && rule.styleSheet) { try { collect(rule.styleSheet.cssRules, rule.styleSheet.href ?? base); } catch {} }
+      else if (rule.cssRules) collect(rule.cssRules, base);
+    }
+  };
+  for (const sheet of parentDoc.styleSheets) {
+    try { collect(sheet.cssRules, sheet.href ?? parentDoc.baseURI); } catch {}
+  }
+  if (!rules.length) return;
+  const style = document.createElement('style');
+  style.dataset.borrowed = 'fonts';
+  style.textContent = rules.join('\\n');
+  document.head.append(style);
+}
+borrowFonts();
+`;
 const showcaseJs = await readFile(path.join(obsRoot, 'showcase/showcase.js'), 'utf8');
 await writeFile(path.join(workbenchDir, 'showcase.js'), borrowSnippet + showcaseJs);
 

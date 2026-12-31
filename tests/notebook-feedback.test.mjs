@@ -121,3 +121,26 @@ test('TOC restores immediately when appended source expands, then follows the ac
     assert.equal(f.observer.connected, false);
   } finally { f.dispose(); f.dom.window.close(); }
 });
+
+test('daily timeline cards number notes per entry and keep them expandable on wide screens', async () => {
+  const { code: a } = await processor.render('First daily :note[Note A].');
+  const { code: b } = await processor.render('Second daily :note[Note B].');
+  const dom = new JSDOM(`<html lang="zh-CN"><body><main><div class="daily-body"><div class="daily-content">${a}</div></div><div class="daily-body"><div class="daily-content">${b}</div></div></main></body></html>`);
+  const view = dom.window;
+  const wide = new view.EventTarget();
+  wide.matches = true;
+  view.matchMedia = () => wide;
+  const dispose = mountNotes(view.document.querySelector('main'), view);
+  try {
+    const inputs = [...view.document.querySelectorAll('input.note-toggle')];
+    const refs = [...view.document.querySelectorAll('.note-ref')];
+    assert.deepEqual(refs.map(r => r.textContent), ['1', '1'], 'each daily entry numbers its own notes from 1');
+    assert.notEqual(inputs[0].id, inputs[1].id, 'DOM IDs remain unique across entries');
+    assert.equal(inputs[0].getAttribute('aria-label'), '展开注释 1');
+    inputs[0].click();
+    assert.equal(inputs[0].checked, true, 'daily preview notes stay expandable inline on wide screens');
+  } finally {
+    dispose();
+    dom.window.close();
+  }
+});

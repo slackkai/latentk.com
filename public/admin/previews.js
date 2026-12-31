@@ -18,12 +18,15 @@
   const externalUrl = value => /^https?:\/\//i.test(text(value)) ? text(value) : undefined;
   const tag = (value, className = '') => h('span', { className: `cms-chip ${className}`, key: value }, value);
   const compactLine = values => values.filter(Boolean).join(' · ');
-  const isAsset = url => !!url && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(url);
+  const isAsset = url => !!url && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\?)/i.test(url) && (!url.startsWith('/') || url.startsWith('/uploads/'));
   const MEDIA = [['img', 'src'], ['video', 'src'], ['video', 'poster'], ['source', 'src'], ['source', 'srcset']];
 
   const NotebookBody = createClass({
     componentDidMount() { this.resolveMedia(0); this.highlightCode(); this.enhanceNotes(); },
-    componentDidUpdate() { this.resolveMedia(0); this.highlightCode(); },
+    componentDidUpdate(prevProps) {
+      if (prevProps && prevProps.body === this.props.body) return;
+      this.resolveMedia(0); this.highlightCode(); this.enhanceNotes();
+    },
     componentWillUnmount() { clearTimeout(this.timer); this.disposeNotes?.(); },
     enhanceNotes() { this.disposeNotes?.(); this.disposeNotes = globalThis.NotebookMarkdown?.enhance?.(this.root); },
     highlightCode() { globalThis.NotebookMarkdown?.highlight?.(this.root).catch(() => {}); },
@@ -97,7 +100,7 @@
             : text(d.cover) && h('div', { className: 'cms-entry-cover' }, widgetFor('cover')),
           text(d.summary) && h('aside', { className: 'cms-entry-summary' }, text(d.summary)),
           text(d.body) ? h('div', { className: 'cms-entry-body' }, body(d, this.props))
-            : h('p', { className: 'cms-entry-empty' }, '正文尚未填写，在左侧开始写作即可实时预览。'),
+            : h('p', { className: 'cms-entry-empty' }, ui.empty),
           section === 'dailies' && list(d.images).length > 0 && h('div', { className: 'cms-entry-gallery' }, widgetFor('images')),
           text(d.bibtex) && h('details', { className: 'cms-entry-bibtex' }, h('summary', {}, 'BibTeX'), h('pre', {}, text(d.bibtex))),
         );

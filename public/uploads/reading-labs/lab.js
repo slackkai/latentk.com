@@ -8,7 +8,7 @@ export function initLab() {
     const rules = [];
     const collect = (list, base) => {
       for (const rule of list) {
-        if (rule.type === 5) rules.push(rule.cssText.replace(/url\((['"]?)([^'")]+)\1\)/g, (_, q, url) => `url("${new URL(url, base).href}")`));
+        if (rule.type === 5) rules.push(rule.cssText.replace(/url\((['"]?)([^'")]+)\1\)/g, (_, _q, url) => `url("${new URL(url, base).href}")`));
         else if (rule.type === 3 && rule.styleSheet) { try { collect(rule.styleSheet.cssRules, rule.styleSheet.href || base); } catch {} }
         else if (rule.cssRules) collect(rule.cssRules, base);
       }

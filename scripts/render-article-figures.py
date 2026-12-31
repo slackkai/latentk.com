@@ -13,11 +13,15 @@ from matplotlib.patches import FancyBboxPatch, Patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER, INK, BLUE, ORANGE, GRID = "#fbfaf6", "#263044", "#3b4f9e", "#bc5635", "#dddeda"
-plt.rcParams.update({"font.family": "Microsoft YaHei", "font.size": 12,
-                     "svg.fonttype": "none", "axes.edgecolor": GRID,
-                     "text.color": INK, "axes.labelcolor": INK,
-                     "xtick.color": INK, "ytick.color": INK,
-                     "figure.facecolor": PAPER, "axes.facecolor": PAPER})
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", "DejaVu Sans"],
+    "font.size": 12,
+    "svg.fonttype": "none", "axes.edgecolor": GRID,
+    "text.color": INK, "axes.labelcolor": INK,
+    "xtick.color": INK, "ytick.color": INK,
+    "figure.facecolor": PAPER, "axes.facecolor": PAPER,
+})
 
 def save(fig, rel):
     target = ROOT / "src/content" / rel

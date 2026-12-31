@@ -15,20 +15,29 @@ export function mountLibrary(root, view) {
     loading ??= view.fetch(root.dataset.catalog,{signal}).then(response=>{if(!response.ok)throw Error('catalog');return response.json();});
     try { catalog = await loading; return catalog; } catch(error) { loading=undefined; throw error; }
   };
-  function card(entry) {
+  function card(entry, index = 0) {
     const wrapper = view.document.createElement('div');
     const article = template.content.firstElementChild.cloneNode(true);
     article.classList.remove('reveal');
-    article.style.setProperty('--r','0deg');
+    article.style.setProperty('--r', `${index % 3 === 0 ? -0.5 : index % 3 === 1 ? 0.4 : -0.2}deg`);
     const optional = (selector,value) => { const el=article.querySelector(selector); if(value)el.textContent=value; else el?.remove(); };
     const title = article.querySelector('.lib-title a'); title.textContent=entry.title; title.href=entry.href;
     article.querySelector('.lib-title').removeAttribute('data-astro-transition-scope');
     article.querySelector('.lib-type').textContent=(labels.typeEmoji[entry.type] || '')+' '+(labels.types[entry.type] || entry.type);
     optional('.lib-author',entry.author); optional('.lib-summary',entry.summary); optional('.lib-status',labels.status[entry.status]);
     const cover=article.querySelector('.lib-cover'); if(entry.cover){cover.src=entry.cover;}else cover.remove();
-    const rating=article.querySelector('.lib-rating'); if(entry.rating){rating.textContent='★'.repeat(entry.rating)+'☆'.repeat(5-entry.rating);rating.setAttribute('aria-label',`${entry.rating} / 5`);}else rating.remove();
-    const tags=article.querySelector('.tags'), tag=tags.firstElementChild;
-    tags.replaceChildren(...entry.tags.map(({label,href})=>{const li=tag.cloneNode(true),a=li.querySelector('a');a.textContent='#'+label;a.href=href;return li;}));
+    const rating=article.querySelector('.lib-rating');
+    if(entry.rating){
+      rating.setAttribute('role','img');
+      rating.setAttribute('aria-label',labels.rating ? labels.rating.replace('{n}',String(entry.rating)) : `${entry.rating} / 5`);
+      const stars=view.document.createElement('span');stars.setAttribute('aria-hidden','true');stars.append('★'.repeat(entry.rating));
+      const dim=view.document.createElement('span');dim.className='dim';dim.textContent='★'.repeat(5-entry.rating);stars.append(dim);
+      rating.replaceChildren(stars);
+    }else rating.remove();
+    const tags=article.querySelector('.tags'), tag=tags?.firstElementChild;
+    if(tags && tag && entry.tags.length){
+      tags.replaceChildren(...entry.tags.map(({label,href})=>{const li=tag.cloneNode(true),a=li.querySelector('a');a.textContent='#'+label;a.href=href;return li;}));
+    }else tags?.remove();
     const link=article.querySelector('.lib-foot > a');if(entry.url)link.href=entry.url;else link.remove();
     wrapper.append(article); return wrapper;
   }
@@ -68,9 +77,10 @@ export function mountLibrary(root, view) {
       const paper=[...grid.querySelectorAll('.lib-card')].find(card=>card.querySelector('.lib-title a').getAttribute('href')===chosen.href);
       if(!paper)return;
       grid.querySelectorAll('[data-picked]').forEach(card=>card.removeAttribute('data-picked'));
-      view.clearTimeout(pickTimer);paper.setAttribute('data-picked','');
+      grid.querySelectorAll('.is-picked').forEach(el=>el.classList.remove('is-picked'));
+      view.clearTimeout(pickTimer);paper.setAttribute('data-picked','');paper.parentElement?.classList.add('is-picked');
       paper.scrollIntoView({behavior:view.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
-      pickTimer=view.setTimeout(()=>paper.removeAttribute('data-picked'),2500);
+      pickTimer=view.setTimeout(()=>{paper.removeAttribute('data-picked');paper.parentElement?.classList.remove('is-picked');},2500);
     } catch(error) { if(!signal.aborted){empty.textContent=root.dataset.error;empty.hidden=false;} }
   },{signal});
   return ()=>{controller.abort();view.clearTimeout(pickTimer);};

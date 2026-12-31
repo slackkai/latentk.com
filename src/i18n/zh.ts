@@ -91,6 +91,7 @@ export const zh = {
     status: { todo: '待读', reading: '在读', done: '已读' } as Record<string, string>,
     rating: (n: number) => `评分 ${n} / 5`,
     author: '作者：',
+    reviewed: '资源核验：',
     searchPlaceholder: '搜标题 / 作者 / 标签…',
     searchLabel: '搜索资料库',
     sortDate: '最新',
@@ -180,6 +181,8 @@ export const zh = {
   md: {
     viewer: {"zoomIn":"放大","zoomOut":"缩小","reset":"复位","fullscreen":"全屏","exitFullscreen":"退出全屏","fitViewport":"适应屏幕高度","restoreHeight":"恢复原来高度"},
     readNote: "查看注释",
+    copy: "复制",
+    copied: "已复制",
     copyFailed: "复制失败",
     zoom: "查看大图",
     closeImage: "关闭图片",
